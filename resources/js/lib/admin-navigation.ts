@@ -94,6 +94,22 @@ export const adminSections = [
             {
                 "label": "Receipt",
                 "href": "/business-settings/receipt"
+            },
+            {
+                "label": "POS Configuration",
+                "href": "/business-settings/pos"
+            },
+            {
+                "label": "Inventory Configuration",
+                "href": "/business-settings/inventory"
+            },
+            {
+                "label": "Notifications",
+                "href": "/business-settings/notifications"
+            },
+            {
+                "label": "System & Backup",
+                "href": "/business-settings/system"
             }
         ]
     }

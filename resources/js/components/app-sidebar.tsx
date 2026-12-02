@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
-import { ArrowLeftRight, Boxes, Building2, ChartNoAxesCombined, ChartPie, ChevronDown, History, LayoutGrid, Package, PackageCheck, Receipt, RotateCcw, ShoppingBag, ShoppingCart, Truck, Users, Wallet, Warehouse, Settings, ClipboardCheck, UserPlus, ShieldCheck, Monitor, Clock, Activity, FileText, SlidersHorizontal, CreditCard, Percent } from 'lucide-react';
+import { ArrowLeftRight, Boxes, Building2, ChartNoAxesCombined, ChartPie, ChevronDown, History, LayoutGrid, Package, PackageCheck, Receipt, RotateCcw, ShoppingBag, ShoppingCart, Truck, Users, Wallet, Warehouse, Settings, ClipboardCheck, UserPlus, ShieldCheck, Monitor, Clock, Activity, FileText, SlidersHorizontal, CreditCard, Percent, Bell, DatabaseBackup } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavUser } from '@/components/nav-user';
@@ -19,7 +19,7 @@ const inventory: Group = {title:'Inventory',icon:Boxes,items:[{title:'Products',
 const purchasing: Group = {title:'Purchasing',icon:ShoppingBag,items:[{title:'Purchase Orders',href:'/purchase-orders',icon:ShoppingBag},{title:'Receiving',href:'/receiving',icon:PackageCheck},{title:'Suppliers',href:'/suppliers',icon:Truck}]};
 const reports: Group = {title:'Reports',icon:ChartPie,items:[{title:'Sales Reports',href:'/sales-reports',icon:ChartNoAxesCombined},{title:'Inventory Reports',href:'/inventory-reports',icon:ChartPie},{title:'Profit Reports',href:'/profit-reports',icon:Wallet}]};
 const adminIcons:Record<string,LucideIcon>={'User Management':Users,Branches:Building2,Reports:ChartPie,'Audit Logs':History,'Business Settings':Settings};
-const childIcons:Record<string,LucideIcon>={'/team':Users,'/team/pending':UserPlus,'/team/roles':ShieldCheck,'/branches':Building2,'/branches/registers':Monitor,'/branches/sessions':Clock,'/sales-reports':ChartNoAxesCombined,'/inventory-reports':Boxes,'/profit-reports':Wallet,'/audit-logs':History,'/audit-logs/accounts':Activity,'/audit-logs/records':FileText,'/business-settings':SlidersHorizontal,'/business-settings/business':Building2,'/business-settings/tax':Percent,'/business-settings/payments':CreditCard,'/business-settings/receipt':Receipt};
+const childIcons:Record<string,LucideIcon>={'/team':Users,'/team/pending':UserPlus,'/team/roles':ShieldCheck,'/branches':Building2,'/branches/registers':Monitor,'/branches/sessions':Clock,'/sales-reports':ChartNoAxesCombined,'/inventory-reports':Boxes,'/profit-reports':Wallet,'/audit-logs':History,'/audit-logs/accounts':Activity,'/audit-logs/records':FileText,'/business-settings':SlidersHorizontal,'/business-settings/business':Building2,'/business-settings/tax':Percent,'/business-settings/payments':CreditCard,'/business-settings/receipt':Receipt,'/business-settings/pos':Monitor,'/business-settings/inventory':Boxes,'/business-settings/notifications':Bell,'/business-settings/system':DatabaseBackup};
 const adminGroups:Group[]=adminSections.map(section=>({title:section.title==='Business Settings'?'Settings':section.title,icon:adminIcons[section.title]??Settings,items:section.tabs.map(tab=>({title:section.title==='Reports'?tab.label+' Reports':tab.label,href:tab.href,icon:childIcons[tab.href]??FileText}))}));
 
 export function AppSidebar() {
