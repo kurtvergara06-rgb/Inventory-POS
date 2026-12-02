@@ -75,42 +75,11 @@ export const adminSections = [
         "title": "Business Settings",
         "href": "/business-settings",
         "tabs": [
-            {
-                "label": "General",
-                "href": "/business-settings"
-            },
-            {
-                "label": "Business Profile",
-                "href": "/business-settings/business"
-            },
-            {
-                "label": "Tax",
-                "href": "/business-settings/tax"
-            },
-            {
-                "label": "Payments",
-                "href": "/business-settings/payments"
-            },
-            {
-                "label": "Receipts",
-                "href": "/business-settings/receipt"
-            },
-            {
-                "label": "POS Settings",
-                "href": "/business-settings/pos"
-            },
-            {
-                "label": "Inventory Settings",
-                "href": "/business-settings/inventory"
-            },
-            {
-                "label": "Notifications",
-                "href": "/business-settings/notifications"
-            },
-            {
-                "label": "System & Backup",
-                "href": "/business-settings/system"
-            }
+            {"label":"General","href":"/business-settings"},
+            {"label":"Business","href":"/business-settings/business"},
+            {"label":"Sales & POS","href":"/business-settings/pos"},
+            {"label":"Inventory","href":"/business-settings/inventory"},
+            {"label":"System","href":"/business-settings/system"}
         ]
     }
 ];
