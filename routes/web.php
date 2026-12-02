@@ -12,8 +12,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::redirect('team/permissions', '/team/roles')->name('preview.team.permissions');
     Route::inertia('branches/sessions', 'branches', ['title' => 'Register Sessions', 'path' => '/branches/sessions'])->name('preview.branches.sessions');
     Route::inertia('branches/registers', 'branches', ['title' => 'POS Registers', 'path' => '/branches/registers'])->name('preview.branches.registers');
-    Route::inertia('audit-logs/accounts', 'module-preview', ['title' => 'Account Activity', 'path' => '/audit-logs/accounts'])->name('preview.audit-logs.accounts');
-    Route::inertia('audit-logs/records', 'module-preview', ['title' => 'Record Changes', 'path' => '/audit-logs/records'])->name('preview.audit-logs.records');
+    Route::inertia('audit-logs/accounts', 'audit-logs', ['title' => 'Account Activity', 'path' => '/audit-logs/accounts'])->name('preview.audit-logs.accounts');
+    Route::inertia('audit-logs/records', 'audit-logs', ['title' => 'Record Changes', 'path' => '/audit-logs/records'])->name('preview.audit-logs.records');
     Route::inertia('business-settings', 'module-preview', ['title' => 'General', 'path' => '/business-settings'])->name('preview.business-settings');
     Route::inertia('business-settings/business', 'module-preview', ['title' => 'Business', 'path' => '/business-settings/business'])->name('preview.business-settings.business');
     Route::inertia('business-settings/tax', 'module-preview', ['title' => 'Tax', 'path' => '/business-settings/tax'])->name('preview.business-settings.tax');
@@ -47,7 +47,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('profit-reports', 'reports', ['title' => 'Profit Reports', 'path' => '/profit-reports'])->name('preview.profit-reports');
     Route::inertia('branches', 'branches', ['title' => 'Branches', 'path' => '/branches'])->name('preview.branches');
     Route::inertia('team', 'team', ['title' => 'Users', 'path' => '/team'])->name('preview.team');
-    Route::inertia('audit-logs', 'module-preview', ['title' => 'Audit Logs', 'path' => '/audit-logs'])->name('preview.audit-logs');
+    Route::inertia('audit-logs', 'audit-logs', ['title' => 'Audit Logs', 'path' => '/audit-logs'])->name('preview.audit-logs');
 });
 
 require __DIR__.'/settings.php';
