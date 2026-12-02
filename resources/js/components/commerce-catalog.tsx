@@ -1,3 +1,4 @@
+import TableToolbar from '@/components/table-toolbar';
 import { demoCatalog } from '@/lib/demo-catalog';
 import ProductForm from '@/components/product-form';
 import type { Product } from '@/lib/catalog-product';
@@ -6,18 +7,19 @@ import ProductPhoto from '@/components/product-photo';
 import KpiGrid from '@/components/kpi-grid';
 import InventoryTabs from '@/components/inventory-tabs';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, Boxes, ChevronLeft, ChevronRight, Download, Eye, Pencil, Package, Plus, Search, TriangleAlert, PackageX } from 'lucide-react';
+import { ArrowLeft, Boxes, ChevronLeft, ChevronRight, Download, Eye, Pencil, Package, Plus, TriangleAlert, PackageX } from 'lucide-react';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 
 const currency = new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'});
-const control = 'h-9 rounded-md border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring';
 export default function CommerceCatalog({ inventory = false }: { inventory?: boolean }) {
     const [records,setRecords] = useState(demoCatalog);
     const [search,setSearch] = useState('');
     const [category,setCategory] = useState('All categories');
     const [availability,setAvailability] = useState('All statuses');
+
+ const [sort,setSort]=useState('default');
     const [page,setPage] = useState(1);
     const [selected,setSelected] = useState<Product|null>(null);
     const [adding,setAdding] = useState(false);
@@ -25,7 +27,7 @@ export default function CommerceCatalog({ inventory = false }: { inventory?: boo
     const [quantity,setQuantity] = useState('');
     const title = inventory ? 'Stock Management' : 'Products';
     const categories = [...new Set(records.map(p=>p.category))];
-    const filtered = records.filter(p=>(p.name+' '+p.sku+' '+p.warehouse+' '+(p.barcode??'')).toLowerCase().includes(search.toLowerCase()) && (category==='All categories'||p.category===category) && (availability==='All statuses'||status(p)===availability));
+    const filtered = records.filter(p=>(p.name+' '+p.sku+' '+p.warehouse+' '+(p.barcode??'')).toLowerCase().includes(search.toLowerCase()) && (category==='All categories'||p.category===category) && (availability==='All statuses'||status(p)===availability)).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='reverse'?b.name.localeCompare(a.name):sort==='high'?(inventory?b.stock-a.stock:b.price-a.price):sort==='low'?(inventory?a.stock-b.stock:a.price-b.price):0);
     const pageSize=8;
     const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
     const current=Math.min(page,pages);
@@ -51,13 +53,8 @@ export default function CommerceCatalog({ inventory = false }: { inventory?: boo
                     {label:'Low stock',value:records.filter(p=>status(p)==='Low stock').length,detail:'At or below reorder level',icon:TriangleAlert,tone:'warning'},
                     {label:'Out of stock',value:records.filter(p=>p.stock===0).length,detail:'No units available',icon:PackageX,tone:'danger'},
                 ]}/>
-                <section className="overflow-hidden rounded-lg border bg-card">
-                    <div className="flex flex-wrap items-center gap-2 border-b p-3">
-                        <label className="flex h-9 min-w-[180px] flex-1 items-center gap-2 rounded-md border bg-background px-3 focus-within:ring-2 focus-within:ring-ring"><Search size={16} className="shrink-0 text-muted-foreground"/><input aria-label="Search products" value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}} placeholder="Search products or SKU..." className="w-full bg-transparent text-sm outline-none"/></label>
-                        <select aria-label="Category" value={category} onChange={e=>{setCategory(e.target.value);setPage(1)}} className={control}>{['All categories',...categories].map(c=><option key={c}>{c}</option>)}</select>
-                        <select aria-label="Stock status" value={availability} onChange={e=>{setAvailability(e.target.value);setPage(1)}} className={control}>{['All statuses','In stock','Low stock','Out of stock'].map(s=><option key={s}>{s}</option>)}</select>
-                        <button onClick={exportPreview} className="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-accent"><Download size={15}/>Export</button>
-                    </div>
+                <section className="rounded-lg border bg-card">
+                    <div className="border-b p-3"><TableToolbar search={search} onSearch={v=>{setSearch(v);setPage(1)}} searchPlaceholder="Search products or SKU..." fields={[{name:'category',label:'Category',type:'select',options:['All categories',...categories].map(v=>({value:v,label:v}))},{name:'status',label:'Stock status',type:'select',options:['All statuses','In stock','Low stock','Out of stock'].map(v=>({value:v,label:v}))}]} filters={{category,status:availability}} defaults={{category:'All categories',status:'All statuses'}} onFilter={v=>{setCategory(v.category);setAvailability(v.status);setPage(1)}} sort={sort} defaultSort="default" onSort={v=>{setSort(v);setPage(1)}} sortOptions={[{value:'default',label:'Default order'},{value:'name',label:'Name (A–Z)'},{value:'reverse',label:'Name (Z–A)'},{value:'high',label:inventory?'Highest stock':'Highest price'},{value:'low',label:inventory?'Lowest stock':'Lowest price'}]} actions={<button onClick={exportPreview} className="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-accent"><Download size={15}/>Export</button>}/></div>
                     <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-muted/40 text-xs text-muted-foreground"><tr>{['Product','SKU',inventory?'Warehouse':'Category',inventory?'Available':'Price','Status','Action'].map(c=><th key={c} scope="col" className="px-4 py-3 font-medium">{c}</th>)}</tr></thead><tbody>
                         {visible.map(p=><tr key={p.sku} className="border-t transition-colors hover:bg-muted/25"><td className="px-4 py-3"><div className="flex items-center gap-3"><ProductPhoto sku={p.sku} name={p.name} photo={p.photo} className="size-10 border"/><div><p className="font-medium">{p.name}</p><p className="text-xs text-muted-foreground">{inventory?p.category:(p.active===false?'Inactive product':'Sample catalog')}</p></div></div></td><td className="px-4 py-3 font-mono text-xs text-muted-foreground">{p.sku}</td><td className="px-4 py-3">{inventory?p.warehouse:p.category}</td><td className="px-4 py-3 font-medium tabular-nums">{inventory?p.stock:currency.format(p.price)}</td><td className="px-4 py-3"><span className={'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-xs '+(p.stock===0?'bg-red-500/10 text-red-700 dark:text-red-300':status(p)==='Low stock'?'bg-amber-500/10 text-amber-700 dark:text-amber-300':'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300')}><span className="size-1.5 rounded-full bg-current"/>{status(p)}</span></td><td className="px-4 py-3"><button aria-label={'View '+p.name} onClick={()=>{setSelected(p);setQuantity(String(p.stock))}} className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-foreground"><Eye size={16}/></button>{!inventory&&<button aria-label={'Edit '+p.name} onClick={()=>{setEditing(p);setAdding(true)}} className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-foreground"><Pencil size={16}/></button>}</td></tr>)}
                         {!visible.length&&<tr><td colSpan={6} className="py-16 text-center text-muted-foreground">No products match your filters.</td></tr>}
