@@ -80,7 +80,7 @@ export const adminSections = [
                 "href": "/business-settings"
             },
             {
-                "label": "Business",
+                "label": "Business Profile",
                 "href": "/business-settings/business"
             },
             {
@@ -92,15 +92,15 @@ export const adminSections = [
                 "href": "/business-settings/payments"
             },
             {
-                "label": "Receipt",
+                "label": "Receipts",
                 "href": "/business-settings/receipt"
             },
             {
-                "label": "POS Configuration",
+                "label": "POS Settings",
                 "href": "/business-settings/pos"
             },
             {
-                "label": "Inventory Configuration",
+                "label": "Inventory Settings",
                 "href": "/business-settings/inventory"
             },
             {
