@@ -1,78 +1,54 @@
 import { Link } from '@inertiajs/react';
-import { ArrowLeftRight, Boxes, Building2, ChartNoAxesCombined, ChartPie, ClipboardList, History, Layers, LayoutGrid, Package, PackageCheck, Receipt, RotateCcw, ShoppingBag, ShoppingCart, Tags, Truck, Users, UsersRound, Wallet, Warehouse } from 'lucide-react';
-import { useCurrentUrl } from '@/hooks/use-current-url';
-import { ChevronRight } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeftRight, Boxes, Building2, ChartNoAxesCombined, ChartPie, ChevronDown, ClipboardList, History, Layers, LayoutGrid, Package, PackageCheck, Receipt, RotateCcw, ShoppingBag, ShoppingCart, Tags, Truck, Users, UsersRound, Wallet, Warehouse } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
-import {
-    Sidebar,
-    SidebarContent,
-    SidebarFooter,
-    SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-} from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, useSidebar } from '@/components/ui/sidebar';
+import { useCurrentUrl } from '@/hooks/use-current-url';
 import { previewIncludes, useWorkspacePreview } from '@/lib/workspace-preview';
-import type { NavItem } from '@/types';
 
-const groups: { label: string; items: NavItem[] }[] = [
-    { label: 'Overview', items: [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }] },
-    { label: 'Commerce', items: [{ title: 'Point of Sale', href: '/pos', icon: ShoppingCart }, { title: 'Sales Transactions', href: '/sales', icon: Receipt }, { title: 'Returns & Refunds', href: '/returns', icon: RotateCcw }, { title: 'Customers', href: '/customers', icon: Users }] },
-    { label: 'Inventory', items: [{ title: 'Products', href: '/products', icon: Package }, { title: 'Categories & Units', href: '/categories', icon: Tags }, { title: 'Stock Overview', href: '/inventory', icon: Boxes }, { title: 'Stock Movements', href: '/stock-movements', icon: ArrowLeftRight }, { title: 'Warehouses', href: '/warehouses', icon: Warehouse }, { title: 'Stock Count', href: '/stock-count', icon: ClipboardList }, { title: 'Batch Management', href: '/batches', icon: Layers }] },
-    { label: 'Procurement', items: [{ title: 'Purchase Orders', href: '/purchase-orders', icon: ShoppingBag }, { title: 'Receiving', href: '/receiving', icon: PackageCheck }, { title: 'Suppliers', href: '/suppliers', icon: Truck }] },
-    { label: 'Analytics', items: [{ title: 'Sales Reports', href: '/sales-reports', icon: ChartNoAxesCombined }, { title: 'Inventory Reports', href: '/inventory-reports', icon: ChartPie }, { title: 'Profit Reports', href: '/profit-reports', icon: Wallet }] },
-    { label: 'Administration', items: [{ title: 'Branches', href: '/branches', icon: Building2 }, { title: 'Users & Permissions', href: '/team', icon: UsersRound }, { title: 'Audit Logs', href: '/audit-logs', icon: History }] },
-];
-
-
+type Item = { title: string; href: string; icon: LucideIcon };
+type Group = { title: string; icon: LucideIcon; items: Item[] };
+const home = { title: 'Dashboard', href: '/dashboard', icon: LayoutGrid };
+const pos = { title: 'Point of Sale', href: '/pos', icon: ShoppingCart };
+const sales: Group = { title:'Sales', icon:Receipt, items:[{title:'Transactions',href:'/sales',icon:Receipt},{title:'Returns & Refunds',href:'/returns',icon:RotateCcw},{title:'Customers',href:'/customers',icon:Users}] };
+const inventory: Group = { title:'Inventory',icon:Boxes,items:[{title:'Stock Overview',href:'/inventory',icon:Boxes},{title:'Products',href:'/products',icon:Package},{title:'Categories & Units',href:'/categories',icon:Tags},{title:'Stock Movements',href:'/stock-movements',icon:ArrowLeftRight},{title:'Warehouses',href:'/warehouses',icon:Warehouse},{title:'Stock Count',href:'/stock-count',icon:ClipboardList},{title:'Batch Management',href:'/batches',icon:Layers}] };
+const purchasing: Group = {title:'Purchasing',icon:ShoppingBag,items:[{title:'Purchase Orders',href:'/purchase-orders',icon:ShoppingBag},{title:'Receiving',href:'/receiving',icon:PackageCheck},{title:'Suppliers',href:'/suppliers',icon:Truck}]};
+const reports: Group = {title:'Reports',icon:ChartPie,items:[{title:'Sales Reports',href:'/sales-reports',icon:ChartNoAxesCombined},{title:'Inventory Reports',href:'/inventory-reports',icon:ChartPie},{title:'Profit Reports',href:'/profit-reports',icon:Wallet}]};
+const administration: Group = {title:'Administration',icon:UsersRound,items:[{title:'Branches',href:'/branches',icon:Building2},{title:'Users & Permissions',href:'/team',icon:UsersRound},{title:'Audit Logs',href:'/audit-logs',icon:History}]};
 
 export function AppSidebar() {
-    const { role } = useWorkspacePreview();
-    const { isCurrentUrl } = useCurrentUrl();
-    const available = groups.map(group => ({ ...group, items: group.items.filter(item => previewIncludes(role, typeof item.href === 'string' ? item.href : '/dashboard')) })).filter(group => group.items.length > 0);
-    const active = available.find(group => group.items.some(item => isCurrentUrl(item.href)));
-    const moduleIcons = { Overview: LayoutGrid, Commerce: ShoppingCart, Inventory: Boxes, Procurement: ShoppingBag, Analytics: ChartPie, Administration: UsersRound };
-    const moduleNames: Record<string,string> = { Overview:'Overview', Commerce:'Commerce', Inventory:'Inventory', Procurement:'Purchasing', Analytics:'Reports', Administration:'Administration' };
-    return (
-        <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
-                                <AppLogo />
-                            </Link>
+    const {role}=useWorkspacePreview();
+    const {isCurrentUrl}=useCurrentUrl();
+    const {state,setOpen}=useSidebar();
+    const [expanded,setExpanded]=useState<{role:string;group:string}|null>(null);
+    const officer=role==='Inventory Officer';
+    const cashier=role==='Cashier';
+    const direct:Item[]=cashier?[home,pos,...sales.items.map(item=>({...item,title:item.href==='/sales'?'My Transactions':item.href==='/returns'?'Returns & Refunds':item.title}))]:officer?[home]:[home,pos];
+    const groups=(cashier?[]:officer?[{...inventory,items:[...inventory.items,purchasing.items[1]]},reports]:[sales,inventory,purchasing,reports,administration]).map(group=>({...group,items:group.items.filter(item=>previewIncludes(role,item.href))})).filter(group=>group.items.length);
+    const current=groups.find(group=>group.items.some(item=>isCurrentUrl(item.href)))?.title;
+    const opened=expanded?.role===role?expanded.group:current;
+    const directItem=(item:Item)=><SidebarMenuItem key={item.href}><SidebarMenuButton asChild isActive={isCurrentUrl(item.href)} tooltip={item.title}><Link href={item.href} aria-current={isCurrentUrl(item.href)?'page':undefined}><item.icon/><span>{item.title}</span></Link></SidebarMenuButton></SidebarMenuItem>;
+    return <Sidebar collapsible="icon" variant="inset">
+        <SidebarHeader><SidebarMenu><SidebarMenuItem><SidebarMenuButton size="lg" asChild><Link href="/dashboard"><AppLogo/></Link></SidebarMenuButton></SidebarMenuItem></SidebarMenu></SidebarHeader>
+        <SidebarContent className="commerce-sidebar-scroll gap-2 px-2">
+            <div className="mx-1 mb-1 rounded-md border border-sidebar-border px-3 py-2 group-data-[collapsible=icon]:hidden"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Workspace preview</p><p className="mt-0.5 text-xs font-semibold">{role}</p></div>
+            <p className="px-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground group-data-[collapsible=icon]:hidden">Navigation</p>
+            <SidebarMenu>
+                {direct.filter(item=>previewIncludes(role,item.href)).map(directItem)}
+                {groups.map(group=>{
+                    const active=group.title===current;
+                    const open=group.title===opened;
+                    return <SidebarMenuItem key={group.title}>
+                        <SidebarMenuButton type="button" isActive={active} tooltip={group.title} aria-expanded={open&&state!=='collapsed'} onClick={()=>{if(state==='collapsed'){setOpen(true);setExpanded({role,group:group.title});return;}setExpanded({role,group:open?'':group.title});}}>
+                            <group.icon/><span>{group.title}</span><ChevronDown className={'ml-auto size-3 transition-transform group-data-[collapsible=icon]:hidden '+(open?'':'-rotate-90')}/>
                         </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
-            </SidebarHeader>
-
-            <SidebarContent className="commerce-sidebar-scroll gap-3">
-                <div className="px-2">
-                    <p className="mb-1 px-2 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase group-data-[collapsible=icon]:hidden">Workspaces</p>
-                    <SidebarMenu>
-                        {available.map(group => {
-                            const Icon = moduleIcons[group.label as keyof typeof moduleIcons];
-                            const target = group.items.find(item => item.href !== '/pos') ?? group.items[0];
-                            return <SidebarMenuItem key={group.label}>
-                                <SidebarMenuButton asChild isActive={active?.label === group.label} tooltip={{children:moduleNames[group.label]}}>
-                                    <Link href={target.href}><Icon/><span>{moduleNames[group.label]}</span><ChevronRight className="ml-auto size-3 opacity-60 group-data-[collapsible=icon]:hidden"/></Link>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>;
-                        })}
-                    </SidebarMenu>
-                </div>
-                {active && active.label !== 'Overview' && <div className="border-t border-sidebar-border pt-2">
-                    <NavMain key={active.label} label={moduleNames[active.label] + ' tools'} items={active.items}/>
-                </div>}
-            </SidebarContent>
-
-            <SidebarFooter>
-                <NavUser />
-            </SidebarFooter>
-        </Sidebar>
-    );
+                        {open&&<SidebarMenuSub>{group.items.map(item=><SidebarMenuSubItem key={item.href}><SidebarMenuSubButton asChild isActive={isCurrentUrl(item.href)}><Link href={item.href} aria-current={isCurrentUrl(item.href)?'page':undefined}><item.icon/><span>{item.title}</span></Link></SidebarMenuSubButton></SidebarMenuSubItem>)}</SidebarMenuSub>}
+                    </SidebarMenuItem>;
+                })}
+            </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter><NavUser/></SidebarFooter>
+    </Sidebar>;
 }
