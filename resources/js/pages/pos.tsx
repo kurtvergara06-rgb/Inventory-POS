@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
-import { Barcode, Coffee, Cookie, CreditCard, Minus, Package, Plus, ShoppingCart, Trash2, Wallet, X } from 'lucide-react';
+import { Barcode, Coffee, Cookie, CreditCard, Minus, Package, Plus, ShoppingCart, Trash2, Wallet, X, Maximize, Minimize } from 'lucide-react';
+import { useCashierFocus } from '@/lib/cashier-focus';
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -21,6 +22,7 @@ const currency = new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}
 const categories = ['All products', 'Beverages', 'Snacks', 'Household'];
 
 export default function Pos() {
+    const {focused,setFocused}=useCashierFocus();
     const scanner = useRef<HTMLInputElement>(null);
     const [query,setQuery] = useState('');
     const [category,setCategory] = useState('All products');
@@ -63,9 +65,9 @@ export default function Pos() {
             <main className="mx-auto w-full max-w-[1800px] space-y-3 p-3 md:p-5">
                 <header className="flex flex-wrap items-center justify-between gap-3">
                     <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Commerce / Checkout</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">Demo mode</span></div><h1 className="text-2xl font-semibold tracking-tight">Point of sale</h1><p className="mt-1 text-sm text-muted-foreground">Explore the cashier workflow with sample products.</p></div>
-                    <div className="flex flex-wrap items-center gap-2"><Link href="/dashboard" className="rounded-md border bg-card px-3 py-2 text-xs">Back to dashboard</Link><button onClick={()=>setHeldOpen(true)} className="rounded-md border bg-card px-3 py-2 text-xs">Held orders ({held.length})</button><span className="rounded-md border bg-card px-3 py-2 text-xs text-muted-foreground">Register · 01</span></div>
+                    <div className="flex flex-wrap items-center gap-2"><button type="button" aria-pressed={focused} onClick={()=>setFocused(!focused)} className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-xs hover:bg-accent">{focused?<Minimize size={15}/>:<Maximize size={15}/>} {focused?'Exit cashier mode':'Cashier mode'}</button><Link href="/dashboard" className="rounded-md border bg-card px-3 py-2 text-xs">Back to dashboard</Link><button onClick={()=>setHeldOpen(true)} className="rounded-md border bg-card px-3 py-2 text-xs">Held orders ({held.length})</button><span className="rounded-md border bg-card px-3 py-2 text-xs text-muted-foreground">Register · 01</span></div>
                 </header>
-                <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_390px]">
+                <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(320px,390px)]">
                     <section className="min-w-0 space-y-3">
                         <form onSubmit={e=>{e.preventDefault();const p=products.find(item=>item.sku.toLowerCase()===query.trim().toLowerCase());if(p&&p.stock>(cart[p.sku]||0)){add(p);setQuery('');setNotice(p.name+' added to preview cart');}else{setNotice('No available matching demo SKU.');}}} className="flex items-center gap-3 rounded-lg border bg-card p-3 focus-within:ring-2 focus-within:ring-ring"><Barcode size={22} className="text-primary"/><input ref={scanner} value={query} onChange={e=>{setQuery(e.target.value);setNotice('')}} aria-label="Search product or enter sample SKU" placeholder="Search products or enter SKU..." className="min-w-0 flex-1 bg-transparent text-sm outline-none"/>{query&&<button type="button" aria-label="Clear search" onClick={()=>setQuery('')}><X size={16}/></button>}<kbd className="rounded border px-2 py-1 text-xs text-muted-foreground">F2</kbd></form>
                         <div className="flex flex-wrap gap-2">{categories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>setCategory(c)} className={'rounded-md border px-3 py-2 text-xs font-medium '+(category===c?'border-primary bg-primary/10 text-primary':'bg-card text-muted-foreground hover:text-foreground')}>{c}</button>)}</div>
@@ -76,7 +78,7 @@ export default function Pos() {
                             {!visible.length&&<div className="col-span-full rounded-lg border bg-card py-16 text-center text-sm text-muted-foreground">No matching products.</div>}
                         </div>
                     </section>
-                    <aside className="flex min-h-[500px] flex-col rounded-lg border bg-card lg:sticky lg:top-4">
+                    <aside className="flex min-h-[500px] flex-col rounded-lg border bg-card xl:sticky xl:top-4">
                         <div className="flex items-center justify-between border-b p-4"><div><h2 className="font-semibold">Current sale</h2><p className="mt-1 text-xs text-muted-foreground">{customer} · {count} items</p></div><button disabled={!count} aria-label="Clear cart" onClick={()=>setClear(true)} className="rounded-md border p-2 text-muted-foreground hover:text-destructive disabled:opacity-30"><Trash2 size={16}/></button></div>
                         <div className="space-y-2 border-b p-3"><label className="grid gap-1 text-xs text-muted-foreground">Customer<select value={customer} onChange={e=>setCustomer(e.target.value)} className="h-9 rounded-md border bg-background px-2 text-sm text-foreground">{['Walk-in customer','Sample retail customer','Sample wholesale account'].map(c=><option key={c}>{c}</option>)}</select></label><div className="grid grid-cols-3 gap-1">{(['Retail','Wholesale','Custom'] as const).map(mode=><button key={mode} aria-pressed={pricing===mode} onClick={()=>setPricing(mode)} className={'rounded-md border py-2 text-xs '+(pricing===mode?'border-primary bg-primary/10 text-primary':'text-muted-foreground')}>{mode}</button>)}</div>{pricing==='Wholesale'&&<p className="text-xs text-muted-foreground">Demo rate: 10% off each product with 10+ units.</p>}{pricing==='Custom'&&<p className="text-xs text-muted-foreground">Edit individual unit prices below.</p>}</div>
                         <div className="max-h-[330px] min-h-32 flex-1 overflow-y-auto px-4">
