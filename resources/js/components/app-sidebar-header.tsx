@@ -27,7 +27,7 @@ const sampleAlerts = [
 ];
 const adminAlerts = [
     {id:'registration',title:'Registration review',detail:'Review sample employee registration requests.',href:'/team/pending',Icon:Users,tone:'text-amber-500'},
-    {id:'access-review',title:'Access review',detail:'Review demo role permissions.',href:'/team/permissions',Icon:ShieldCheck,tone:'text-primary'},
+    {id:'access-review',title:'Access review',detail:'Review demo role permissions.',href:'/team/roles',Icon:ShieldCheck,tone:'text-primary'},
     {id:'register-review',title:'Register reconciliation',detail:'Review sample register sessions.',href:'/branches/sessions',Icon:Building2,tone:'text-primary'},
 ];
 const iconButton='relative grid size-9 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';

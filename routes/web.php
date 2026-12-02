@@ -8,8 +8,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
     Route::inertia('business-operations', 'business-operations')->name('business.operations');
     Route::inertia('team/pending', 'team', ['title' => 'Pending Requests', 'path' => '/team/pending'])->name('preview.team.pending');
-    Route::inertia('team/roles', 'team', ['title' => 'Roles', 'path' => '/team/roles'])->name('preview.team.roles');
-    Route::inertia('team/permissions', 'team', ['title' => 'Permissions', 'path' => '/team/permissions'])->name('preview.team.permissions');
+    Route::inertia('team/roles', 'team', ['title' => 'Roles & Permissions', 'path' => '/team/roles'])->name('preview.team.roles');
+    Route::redirect('team/permissions', '/team/roles')->name('preview.team.permissions');
     Route::inertia('branches/sessions', 'branches', ['title' => 'Register Sessions', 'path' => '/branches/sessions'])->name('preview.branches.sessions');
     Route::inertia('branches/registers', 'branches', ['title' => 'POS Registers', 'path' => '/branches/registers'])->name('preview.branches.registers');
     Route::inertia('audit-logs/accounts', 'module-preview', ['title' => 'Account Activity', 'path' => '/audit-logs/accounts'])->name('preview.audit-logs.accounts');
@@ -46,7 +46,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('inventory-reports', 'reports', ['title' => 'Inventory Reports', 'path' => '/inventory-reports'])->name('preview.inventory-reports');
     Route::inertia('profit-reports', 'reports', ['title' => 'Profit Reports', 'path' => '/profit-reports'])->name('preview.profit-reports');
     Route::inertia('branches', 'branches', ['title' => 'Branches', 'path' => '/branches'])->name('preview.branches');
-    Route::inertia('team', 'team', ['title' => 'Users & Permissions', 'path' => '/team'])->name('preview.team');
+    Route::inertia('team', 'team', ['title' => 'Users', 'path' => '/team'])->name('preview.team');
     Route::inertia('audit-logs', 'module-preview', ['title' => 'Audit Logs', 'path' => '/audit-logs'])->name('preview.audit-logs');
 });
 

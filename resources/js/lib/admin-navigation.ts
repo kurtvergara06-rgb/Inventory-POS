@@ -12,12 +12,8 @@ export const adminSections = [
                 "href": "/team/pending"
             },
             {
-                "label": "Roles",
+                "label": "Roles & Permissions",
                 "href": "/team/roles"
-            },
-            {
-                "label": "Permissions",
-                "href": "/team/permissions"
             }
         ]
     },
