@@ -1,3 +1,6 @@
+import AdminTabs from '@/components/admin-tabs';
+import { adminSection } from '@/lib/admin-navigation';
+import { useWorkspacePreview } from '@/lib/workspace-preview';
 import KpiGrid from '@/components/kpi-grid';
 import InventoryTabs from '@/components/inventory-tabs';
 import { inventorySection } from '@/lib/inventory-navigation';
@@ -5,6 +8,16 @@ import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, ClipboardList, BarChart3, Activity, Layers, CircleAlert } from 'lucide-react';
 
 const columns: Record<string, string[]> = {
+    '/team/roles': ["Role","Description","Assigned users","Status"],
+    '/team/permissions': ["Role","Module","Action","Access"],
+    '/branches/registers': ["Register","Branch","Assigned cashier","Status"],
+    '/audit-logs/accounts': ["Time","User","Action","Status"],
+    '/audit-logs/records': ["Time","User","Record","Action"],
+    '/business-settings': ["Setting","Description","Value","Status"],
+    '/business-settings/business': ["Setting","Description","Value","Status"],
+    '/business-settings/tax': ["Tax rule","Rate","Scope","Status"],
+    '/business-settings/payments': ["Payment method","Provider","Configuration","Status"],
+    '/business-settings/receipt': ["Setting","Description","Value","Status"],
     '/approvals': ['Reference','Request type','Requested by','Branch','Status'],
     '/products/units': ["Unit","Abbreviation","Description","Status"],
     '/products/brands': ["Brand","Description","Products","Status"],
@@ -129,6 +142,16 @@ const columns: Record<string, string[]> = {
 };
 
 const plannedMetrics: Record<string,string[]> = {
+    '/team/roles': ["Default roles","Custom roles","Assigned users","Active roles"],
+    '/team/permissions': ["Permission groups","Modules","Roles","Configured permissions"],
+    '/branches/registers': ["Registers","Active registers","Assigned registers","Inactive registers"],
+    '/audit-logs/accounts': ["Account events","Sign-ins","Access changes","Account updates"],
+    '/audit-logs/records': ["Record events","Created records","Updated records","Deleted records"],
+    '/business-settings': ["Settings groups","Configured","Pending configuration","Defaults"],
+    '/business-settings/business': ["Business settings","Configured","Pending configuration","Defaults"],
+    '/business-settings/tax': ["Tax rules","Active rules","Exemptions","Pending configuration"],
+    '/business-settings/payments': ["Payment methods","Enabled methods","Provider connections","Pending configuration"],
+    '/business-settings/receipt': ["Receipt settings","Configured","Templates","Pending configuration"],
     '/approvals': ['Total requests','Pending approval','Approved requests','Rejected requests'],
     "/sales": [
         "Total transactions",
@@ -284,7 +307,9 @@ const plannedMetrics: Record<string,string[]> = {
 const metricIcons = [BarChart3, Activity, Layers, CircleAlert];
 
 export default function ModulePreview({ title, path }: { title: string; path: string }) {
-    const section=inventorySection(path);
+    const {role}=useWorkspacePreview();
+    const admin=role==='Administrator'?adminSection(path):undefined;
+    const section=inventorySection(path)??admin;
     const fields = columns[path] ?? ['Reference', 'Status'];
     return (
         <>
@@ -294,7 +319,9 @@ export default function ModulePreview({ title, path }: { title: string; path: st
                     <div><p className="mb-1 text-xs font-semibold tracking-wide text-primary uppercase">Module planning · UI preview</p><h1 className="text-2xl font-semibold tracking-tight">{section?.title ?? title}</h1><p className="mt-1 text-sm text-muted-foreground">Proposed workspace. Detailed workflows and business logic are not implemented yet.</p></div>
                     <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm"><ArrowLeft size={16}/>Dashboard</Link>
                 </header>
-                {section && <InventoryTabs path={path}/>}
+                {inventorySection(path) && <InventoryTabs path={path}/>}
+                <AdminTabs path={path}/>
+                {path.startsWith('/business-settings')&&<Link href="/settings/profile" className="inline-flex rounded-md border bg-card px-3 py-2 text-sm hover:bg-accent">Personal account settings</Link>}
                 <KpiGrid metrics={(plannedMetrics[path] ?? ['Total records','Active records','Pending records','Exceptions']).map((label,index)=>({label,value:'—',detail:'Awaiting data integration',icon:metricIcons[index]}))}/>
                 <section className="overflow-hidden rounded-lg border bg-card">
                     <div className="border-b p-4 text-sm font-medium">{section ? section.tabs.find(tab=>tab.href===path)?.label : 'Planned records'}</div>

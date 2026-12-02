@@ -17,7 +17,7 @@ Current phase: **UI/UX foundation and interactive demo workflows**. The applicat
 - Dashboard: separate administration/governance dashboard, manager business analytics, inventory and cashier dashboard previews.
 - Products / Inventory: tabbed management layouts, interactive sample catalog and stock preview.
 - POS: dedicated full-screen cashier prototype, retail/wholesale/custom pricing, customer selection, cart, discounts, held orders and payment previews.
-- Navigation: nested, role-specific workspace previews, hidden sidebar scrollbar.
+- Navigation: seven direct Administrator entries with a Business Operations launcher; nested role-specific navigation for operational roles, hidden sidebar scrollbar.
 - Header: Notifications, Quick Actions and Help & Shortcuts; appearance in account settings.
 - Sales, Purchasing, Reports and Administration: module routes and preliminary layouts; detailed workflows remain pending.
 

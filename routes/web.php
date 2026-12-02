@@ -6,6 +6,17 @@ Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'logi
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::inertia('business-operations', 'business-operations')->name('business.operations');
+    Route::inertia('team/roles', 'module-preview', ['title' => 'Roles', 'path' => '/team/roles'])->name('preview.team.roles');
+    Route::inertia('team/permissions', 'module-preview', ['title' => 'Permissions', 'path' => '/team/permissions'])->name('preview.team.permissions');
+    Route::inertia('branches/registers', 'module-preview', ['title' => 'Registers', 'path' => '/branches/registers'])->name('preview.branches.registers');
+    Route::inertia('audit-logs/accounts', 'module-preview', ['title' => 'Account Activity', 'path' => '/audit-logs/accounts'])->name('preview.audit-logs.accounts');
+    Route::inertia('audit-logs/records', 'module-preview', ['title' => 'Record Changes', 'path' => '/audit-logs/records'])->name('preview.audit-logs.records');
+    Route::inertia('business-settings', 'module-preview', ['title' => 'General', 'path' => '/business-settings'])->name('preview.business-settings');
+    Route::inertia('business-settings/business', 'module-preview', ['title' => 'Business', 'path' => '/business-settings/business'])->name('preview.business-settings.business');
+    Route::inertia('business-settings/tax', 'module-preview', ['title' => 'Tax', 'path' => '/business-settings/tax'])->name('preview.business-settings.tax');
+    Route::inertia('business-settings/payments', 'module-preview', ['title' => 'Payments', 'path' => '/business-settings/payments'])->name('preview.business-settings.payments');
+    Route::inertia('business-settings/receipt', 'module-preview', ['title' => 'Receipt', 'path' => '/business-settings/receipt'])->name('preview.business-settings.receipt');
     Route::inertia('approvals', 'module-preview', ['title' => 'Approval Requests', 'path' => '/approvals'])->name('preview.approvals');
     Route::inertia('products', 'products')->name('products');
     Route::inertia('inventory', 'inventory')->name('inventory');
