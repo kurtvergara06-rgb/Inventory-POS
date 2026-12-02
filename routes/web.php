@@ -10,7 +10,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('team/pending', 'team', ['title' => 'Pending Requests', 'path' => '/team/pending'])->name('preview.team.pending');
     Route::inertia('team/roles', 'team', ['title' => 'Roles', 'path' => '/team/roles'])->name('preview.team.roles');
     Route::inertia('team/permissions', 'team', ['title' => 'Permissions', 'path' => '/team/permissions'])->name('preview.team.permissions');
-    Route::inertia('branches/registers', 'branches', ['title' => 'Registers', 'path' => '/branches/registers'])->name('preview.branches.registers');
+    Route::inertia('branches/sessions', 'branches', ['title' => 'Register Sessions', 'path' => '/branches/sessions'])->name('preview.branches.sessions');
+    Route::inertia('branches/registers', 'branches', ['title' => 'POS Registers', 'path' => '/branches/registers'])->name('preview.branches.registers');
     Route::inertia('audit-logs/accounts', 'module-preview', ['title' => 'Account Activity', 'path' => '/audit-logs/accounts'])->name('preview.audit-logs.accounts');
     Route::inertia('audit-logs/records', 'module-preview', ['title' => 'Record Changes', 'path' => '/audit-logs/records'])->name('preview.audit-logs.records');
     Route::inertia('business-settings', 'module-preview', ['title' => 'General', 'path' => '/business-settings'])->name('preview.business-settings');
