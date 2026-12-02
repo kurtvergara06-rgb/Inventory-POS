@@ -1,19 +1,23 @@
-import { Link, router, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Bell, Check, CheckCheck, CircleAlert, Monitor, Moon, Package, Search, Sun, Truck } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { router, usePage } from '@inertiajs/react';
+import { ArrowUpRight, Bell, CheckCheck, CircleAlert, CircleHelp, Package, Truck, Zap, BookOpen, Keyboard, ShoppingCart, ClipboardList, ArrowLeftRight, Users } from 'lucide-react';
+import { useState } from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { useAppearance } from '@/hooks/use-appearance';
 import { previewIncludes, roles, useWorkspacePreview } from '@/lib/workspace-preview';
 import type { PreviewRole } from '@/lib/workspace-preview';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
-const destinations = [
-    ['Dashboard','/dashboard'],['Point of Sale','/pos'],['Sales Transactions','/sales'],['Returns & Refunds','/returns'],['Customers','/customers'],
-    ['Products','/products'],['Categories','/categories'],['Stock Management','/inventory'],['Stock Count','/stock-count'],['Batches','/batches'],['Stock Movements','/stock-movements'],['Warehouses','/warehouses'],
-    ['Purchase Orders','/purchase-orders'],['Receiving','/receiving'],['Suppliers','/suppliers'],['Sales Reports','/sales-reports'],['Inventory Reports','/inventory-reports'],['Profit Reports','/profit-reports'],['Branches','/branches'],['Users & Permissions','/team'],['Audit Logs','/audit-logs'],
+const quickActions = [
+    {label:'Open cashier terminal',href:'/pos',Icon:ShoppingCart},
+    {label:'Manage products',href:'/products',Icon:Package},
+    {label:'Receive stock',href:'/receiving',Icon:Truck},
+    {label:'Stock transfers',href:'/stock-movements/transfers',permission:'/stock-movements',Icon:ArrowLeftRight},
+    {label:'Stock adjustments',href:'/stock-movements/adjustments',permission:'/stock-movements',Icon:ClipboardList},
+    {label:'Purchase orders',href:'/purchase-orders',Icon:ClipboardList},
+    {label:'Manage users',href:'/team',Icon:Users},
+    {label:'Sales transactions',href:'/sales',Icon:ClipboardList},
 ];
 const sampleAlerts = [
     {id:'low-stock',title:'Low stock reminder',detail:'Sample items have reached their reorder threshold.',href:'/inventory',Icon:CircleAlert,tone:'text-amber-500'},
@@ -25,23 +29,13 @@ const iconButton='relative grid size-9 shrink-0 place-items-center rounded-md te
 
 export function AppSidebarHeader({breadcrumbs=[]}:{breadcrumbs?:BreadcrumbItemType[]}) {
     const {role,setRole}=useWorkspacePreview();
-    const {appearance,updateAppearance,resolvedAppearance}=useAppearance();
     const page=usePage();
     const fallbackTitle=typeof page.props.title==='string'?page.props.title:'';
-    const [searchOpen,setSearchOpen]=useState(false);
-    const [query,setQuery]=useState('');
+    const [help,setHelp]=useState<'guide'|'shortcuts'|null>(null);
     const [read,setRead]=useState<string[]>([]);
     const alerts=sampleAlerts.filter(alert=>previewIncludes(role,alert.href));
     const unread=alerts.some(alert=>!read.includes(alert.id));
-    const results=destinations.filter(([label,path])=>previewIncludes(role,path)&&label.toLowerCase().includes(query.trim().toLowerCase()));
-    useEffect(()=>{
-        const handler=(event:KeyboardEvent)=>{
-            if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setQuery('');setSearchOpen(open=>!open);}
-        };
-        window.addEventListener('keydown',handler);
-        return ()=>window.removeEventListener('keydown',handler);
-    },[]);
-    const ThemeIcon=resolvedAppearance==='dark'?Moon:Sun;
+    const actions=quickActions.filter(action=>previewIncludes(role,action.permission??action.href));
     return <>
         <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border/50 px-3 py-2 md:px-4">
             <div className="flex min-w-0 items-center gap-2">
@@ -49,7 +43,6 @@ export function AppSidebarHeader({breadcrumbs=[]}:{breadcrumbs?:BreadcrumbItemTy
                 <div className="min-w-0 truncate">{breadcrumbs.length?<Breadcrumbs breadcrumbs={breadcrumbs}/>:<span className="text-sm font-medium">{fallbackTitle}</span>}</div>
             </div>
             <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-                <button type="button" aria-label="Quick search" title="Quick search (Ctrl+K)" onClick={()=>{setQuery('');setSearchOpen(true)}} className="flex h-9 items-center gap-2 rounded-md px-2 text-muted-foreground hover:bg-accent hover:text-foreground lg:border lg:bg-card lg:px-3"><Search size={17}/><span className="hidden text-xs lg:inline">Search</span><kbd className="hidden rounded border px-1 text-[10px] xl:inline">Ctrl K</kbd></button>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild><button type="button" aria-label={unread?'Notifications, unread demo alerts':'Notifications'} title="Notifications" className={iconButton}><Bell size={18}/>{unread&&<span className="absolute right-1.5 top-1.5 size-2 rounded-full border border-background bg-emerald-500"/>}</button></DropdownMenuTrigger>
                     <DropdownMenuContent align="end" sideOffset={10} className="w-[min(340px,calc(100vw-24px))] p-0">
@@ -60,14 +53,17 @@ export function AppSidebarHeader({breadcrumbs=[]}:{breadcrumbs?:BreadcrumbItemTy
                     </DropdownMenuContent>
                 </DropdownMenu>
                 <DropdownMenu>
-                    <DropdownMenuTrigger asChild><button type="button" className={iconButton} aria-label="Appearance" title="Appearance"><ThemeIcon size={18}/></button></DropdownMenuTrigger>
-                    <DropdownMenuContent align="end"><DropdownMenuLabel>Appearance</DropdownMenuLabel><DropdownMenuSeparator/>{([{mode:'light',label:'Light',Icon:Sun},{mode:'dark',label:'Dark',Icon:Moon},{mode:'system',label:'System',Icon:Monitor}] as const).map(({mode,label,Icon})=><DropdownMenuItem key={mode} onSelect={()=>updateAppearance(mode)}><Icon size={16}/>{label}{appearance===mode&&<Check className="ml-auto" size={14}/>}</DropdownMenuItem>)}</DropdownMenuContent>
+                    <DropdownMenuTrigger asChild><button type="button" className={iconButton} aria-label="Quick actions" title="Quick actions"><Zap size={18}/></button></DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" sideOffset={10} className="w-60"><DropdownMenuLabel>Quick actions</DropdownMenuLabel><DropdownMenuSeparator/>{actions.map(({label,href,Icon})=><DropdownMenuItem key={href} onSelect={()=>router.visit(href)}><Icon size={16}/>{label}<ArrowUpRight className="ml-auto" size={13}/></DropdownMenuItem>)}</DropdownMenuContent>
+                </DropdownMenu>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild><button type="button" className={iconButton} aria-label="Help and shortcuts" title="Help and shortcuts"><CircleHelp size={18}/></button></DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" sideOffset={10} className="w-56"><DropdownMenuLabel>Help & shortcuts</DropdownMenuLabel><DropdownMenuSeparator/><DropdownMenuItem onSelect={()=>setHelp('guide')}><BookOpen size={16}/>User guide</DropdownMenuItem><DropdownMenuItem onSelect={()=>setHelp('shortcuts')}><Keyboard size={16}/>Keyboard shortcuts</DropdownMenuItem></DropdownMenuContent>
                 </DropdownMenu>
                 <span className="mx-1 h-6 w-px bg-border"/>
                 <label className="flex items-center gap-2 text-xs text-muted-foreground"><span className="hidden xl:inline">UI preview</span><select aria-label="Preview workspace role (not actual permissions)" value={role} onChange={event=>{setRole(event.target.value as PreviewRole);router.visit('/dashboard')}} className="max-w-[116px] rounded-md border bg-card px-2 py-1.5 text-xs text-foreground sm:max-w-[160px]">{roles.map(option=><option key={option}>{option}</option>)}</select></label>
-                {previewIncludes(role,'/pos')&&<Link href="/pos" className="hidden items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-xs font-medium hover:bg-accent xl:inline-flex">Point of sale <ArrowUpRight size={14}/></Link>}
             </div>
         </header>
-        <Dialog open={searchOpen} onOpenChange={setSearchOpen}><DialogContent className="gap-3"><DialogHeader><DialogTitle>Quick search</DialogTitle><DialogDescription>Find pages available in the selected preview workspace.</DialogDescription></DialogHeader><label className="flex items-center gap-2 rounded-md border bg-card px-3"><Search size={17} className="text-muted-foreground"/><input autoFocus aria-label="Search pages" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search modules..." className="h-10 w-full bg-transparent text-sm outline-none"/></label><div className="max-h-72 overflow-y-auto">{results.map(([label,href])=><Link key={href} href={href} onClick={()=>setSearchOpen(false)} className="flex items-center justify-between rounded-md px-3 py-2.5 text-sm hover:bg-accent">{label}<ArrowUpRight size={14} className="text-muted-foreground"/></Link>)}{!results.length&&<p className="py-6 text-center text-sm text-muted-foreground">No matching pages.</p>}</div><p className="text-[11px] text-muted-foreground">Ctrl / Cmd + K to open · Esc to close</p></DialogContent></Dialog>
+        <Dialog open={help!==null} onOpenChange={open=>{if(!open)setHelp(null)}}><DialogContent><DialogHeader><DialogTitle>{help==='guide'?'User guide':'Keyboard shortcuts'}</DialogTitle><DialogDescription>Precision Commerce · UI preview</DialogDescription></DialogHeader>{help==='guide'?<div className="space-y-3 text-sm text-muted-foreground"><p>Use the sidebar to open the modules available in your selected workspace preview.</p><p>Quick actions open frequently used pages. Notifications link to relevant workspaces and currently contain demo alerts only.</p><p>Business records and payments are not connected yet. Appearance preferences remain in account settings.</p></div>:<div className="space-y-3 text-sm"><div className="flex justify-between"><span>Close dialog</span><kbd className="rounded border px-2">Esc</kbd></div><div className="flex justify-between"><span>Navigate controls</span><kbd className="rounded border px-2">Tab</kbd></div>{previewIncludes(role,'/pos')&&<><div className="flex justify-between"><span>POS product search</span><kbd className="rounded border px-2">F2</kbd></div><div className="flex justify-between"><span>POS payment preview</span><kbd className="rounded border px-2">F9</kbd></div></>}</div>}</DialogContent></Dialog>
     </>;
 }
