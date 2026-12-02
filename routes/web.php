@@ -6,6 +6,7 @@ Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'logi
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::inertia('approvals', 'module-preview', ['title' => 'Approval Requests', 'path' => '/approvals'])->name('preview.approvals');
     Route::inertia('products', 'products')->name('products');
     Route::inertia('inventory', 'inventory')->name('inventory');
     Route::inertia('pos', 'pos')->name('pos');

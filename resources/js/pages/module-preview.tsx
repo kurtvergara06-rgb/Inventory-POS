@@ -5,6 +5,7 @@ import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, ClipboardList, BarChart3, Activity, Layers, CircleAlert } from 'lucide-react';
 
 const columns: Record<string, string[]> = {
+    '/approvals': ['Reference','Request type','Requested by','Branch','Status'],
     '/products/units': ["Unit","Abbreviation","Description","Status"],
     '/products/brands': ["Brand","Description","Products","Status"],
     '/inventory/expiration': ["Batch","Product","Expiry date","Quantity","Status"],
@@ -128,6 +129,7 @@ const columns: Record<string, string[]> = {
 };
 
 const plannedMetrics: Record<string,string[]> = {
+    '/approvals': ['Total requests','Pending approval','Approved requests','Rejected requests'],
     "/sales": [
         "Total transactions",
         "Sales revenue",

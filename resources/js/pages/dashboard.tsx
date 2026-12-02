@@ -6,6 +6,7 @@ import { ArrowUpRight, Boxes, CircleAlert, Package, ShoppingCart, Wallet } from 
 import { useEffect, useRef, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useWorkspacePreview } from '@/lib/workspace-preview';
+import AdminDashboard from '@/components/admin-dashboard';
 import RoleDashboard from '@/components/role-dashboard';
 import { dashboard } from '@/routes';
 
@@ -60,6 +61,7 @@ function BusinessDashboard() {
 }
 export default function Dashboard() {
     const { role } = useWorkspacePreview();
-    return role === 'Administrator' || role === 'Manager' ? <BusinessDashboard /> : <RoleDashboard role={role} />;
+    if (role === 'Administrator') return <AdminDashboard />;
+    return role === 'Manager' ? <BusinessDashboard /> : <RoleDashboard role={role} />;
 }
 Dashboard.layout = { breadcrumbs: [{ title: 'Dashboard', href: dashboard() }] };

@@ -14,7 +14,7 @@ For a new ChatGPT or coding-agent session, use:
 
 Current phase: **UI/UX foundation and interactive demo workflows**. The application uses existing authentication. Business records, real RBAC, stock transactions, payments, reports and business data persistence are not complete. Sample values are fictional. Refer to the current source and commit history for the exact implementation.
 
-- Dashboard: sample business analytics, role-specific dashboard previews.
+- Dashboard: separate administration/governance dashboard, manager business analytics, inventory and cashier dashboard previews.
 - Products / Inventory: tabbed management layouts, interactive sample catalog and stock preview.
 - POS: dedicated full-screen cashier prototype, retail/wholesale/custom pricing, customer selection, cart, discounts, held orders and payment previews.
 - Navigation: nested, role-specific workspace previews, hidden sidebar scrollbar.

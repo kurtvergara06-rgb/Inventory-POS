@@ -35,7 +35,8 @@ export function AppSidebarHeader({breadcrumbs=[]}:{breadcrumbs?:BreadcrumbItemTy
     const [read,setRead]=useState<string[]>([]);
     const alerts=sampleAlerts.filter(alert=>previewIncludes(role,alert.href));
     const unread=alerts.some(alert=>!read.includes(alert.id));
-    const actions=quickActions.filter(action=>previewIncludes(role,action.permission??action.href));
+    const adminActions=[{label:'Manage users',href:'/team',Icon:Users},{label:'Manage branches',href:'/branches',Icon:ClipboardList},{label:'Review approvals',href:'/approvals',Icon:ClipboardList},{label:'View audit logs',href:'/audit-logs',Icon:ClipboardList}];
+    const actions=role==='Administrator'?adminActions:quickActions.filter(action=>previewIncludes(role,action.permission??action.href));
     return <>
         <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border/50 px-3 py-2 md:px-4">
             <div className="flex min-w-0 items-center gap-2">
