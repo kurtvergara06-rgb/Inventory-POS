@@ -1,0 +1,66 @@
+import { ImagePlus, X } from 'lucide-react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import ProductPhoto from '@/components/product-photo';
+import type { Product } from '@/lib/catalog-product';
+
+const field='grid min-w-0 gap-1.5 text-sm';
+const control='h-9 w-full rounded-md border bg-background px-3 text-sm';
+const section='space-y-3 rounded-lg border bg-card p-4';
+type Props={product?:Product;records:Product[];categories:string[];onCancel:()=>void;onSave:(product:Product)=>void};
+function nextSku(records:Product[]) {
+    let index=1;
+    while(records.some(p=>p.sku.toUpperCase()==='SKU-'+String(index).padStart(3,'0')))index++;
+    return 'SKU-'+String(index).padStart(3,'0');
+}
+const money=(value:string)=>value.trim()!==''&&Number.isFinite(Number(value))&&Number(value)>=0&&Number(value)<=1000000&&/^\d+(\.\d{1,2})?$/.test(value);
+export default function ProductForm({product,records,categories,onCancel,onSave}:Props) {
+    const [draft,setDraft]=useState({
+        name:product?.name??'',sku:product?.sku??nextSku(records),barcode:product?.barcode??'',description:product?.description??'',category:product?.category??categories[0]??'',brand:product?.brand??'',unit:product?.unit??'Piece',active:product?.active??true,
+        price:product?String(product.price):'',cost:product?.cost===undefined?'':String(product.cost),wholesale:product?.wholesalePrice!==undefined,wholesalePrice:product?.wholesalePrice===undefined?'':String(product.wholesalePrice),minimum:String(product?.wholesaleMinimum??10),reorder:String(product?.reorderLevel??10),supplier:product?.supplier??'',batch:product?.batchTracking??false,expiry:product?.expirationTracking??false,photo:product?.photo,
+    });
+    const [error,setError]=useState('');
+    const [reading,setReading]=useState(false);
+    function update<K extends keyof typeof draft>(key:K,value:(typeof draft)[K]) {setDraft(old=>({...old,[key]:value}));setError('');}
+    const margin=money(draft.price)&&money(draft.cost)&&Number(draft.price)>0?((Number(draft.price)-Number(draft.cost))/Number(draft.price)*100).toFixed(1):null;
+    function submit(event:FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if(reading)return;
+        const sku=draft.sku.trim().toUpperCase(),barcode=draft.barcode.trim();
+        const others=records.filter(p=>p!==product);
+        if(!draft.name.trim()||!sku||!draft.category||!draft.unit)return setError('Complete all required product fields.');
+        if(others.some(p=>p.sku.toUpperCase()===sku))return setError('This SKU already exists.');
+        if(barcode&&others.some(p=>p.barcode===barcode))return setError('This barcode already exists.');
+        if(!money(draft.price)||(draft.cost!==''&&!money(draft.cost)))return setError('Enter valid prices with up to two decimal places.');
+        if(draft.wholesale&&(!money(draft.wholesalePrice)||Number(draft.wholesalePrice)>Number(draft.price)||!Number.isSafeInteger(Number(draft.minimum))||Number(draft.minimum)<1))return setError('Wholesale price must not exceed retail price, and minimum quantity must be a positive integer.');
+        if(!draft.reorder.trim()||!Number.isSafeInteger(Number(draft.reorder))||Number(draft.reorder)<0)return setError('Reorder level must be a nonnegative integer.');
+        onSave({...product,sku,name:draft.name.trim(),barcode,description:draft.description.trim(),category:draft.category,brand:draft.brand.trim(),unit:draft.unit,active:draft.active,price:Number(draft.price),cost:draft.cost===''?undefined:Number(draft.cost),wholesalePrice:draft.wholesale?Number(draft.wholesalePrice):undefined,wholesaleMinimum:draft.wholesale?Number(draft.minimum):undefined,reorderLevel:Number(draft.reorder),supplier:draft.supplier.trim(),batchTracking:draft.batch,expirationTracking:draft.expiry,photo:draft.photo===undefined&&product&&sku!==product.sku?null:draft.photo,stock:product?.stock??0,warehouse:product?.warehouse??'Unassigned'});
+    }
+    function upload(file:File|undefined) {
+        if(!file)return;
+        if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>2*1024*1024){setError('Choose a JPG, PNG or WebP image up to 2 MB.');return;}
+        setReading(true);
+        const reader=new FileReader();
+        reader.onload=()=>{const image=new Image();image.onload=()=>{update('photo',String(reader.result));setReading(false);};image.onerror=()=>{setError('Invalid image file.');setReading(false);};image.src=String(reader.result);};
+        reader.onerror=()=>{setError('Unable to read image.');setReading(false);};
+        reader.readAsDataURL(file);
+    }
+    return <Dialog open onOpenChange={open=>{if(!open)onCancel()}}><DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl" onInteractOutside={e=>e.preventDefault()} onEscapeKeyDown={e=>e.preventDefault()}>
+        <DialogHeader className="shrink-0 border-b px-5 py-4 pr-12"><DialogTitle>{product?'Edit product':'Add product'}</DialogTitle><DialogDescription>Demo catalog only. Changes are temporary and are not saved to the database.</DialogDescription></DialogHeader>
+        <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-5">
+                <section className={section}><h3 className="text-sm font-semibold">Product information</h3>
+                    <div className="grid gap-3 sm:grid-cols-[128px_minmax(0,1fr)]"><div className="space-y-2"><ProductPhoto sku={product?.sku??''} name={draft.name||'Product image'} photo={draft.photo} className="aspect-square w-full max-w-32 border"/><label className="flex cursor-pointer items-center justify-center gap-1 rounded-md border px-2 py-2 text-xs hover:bg-accent"><ImagePlus size={15}/>Upload image<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={reading} onChange={e=>{upload(e.target.files?.[0]);e.target.value='';}}/></label><button type="button" disabled={reading} onClick={()=>update('photo',null)} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><X size={13}/>Remove photo</button><p className="text-[11px] text-muted-foreground">JPG, PNG, WebP · 2 MB max</p></div>
+                    <div className="space-y-3"><label className={field}>Product name *<Input required maxLength={100} value={draft.name} onChange={e=>update('name',e.target.value)} placeholder="Product name"/></label><label className={field}>Description<textarea className="min-h-20 rounded-md border bg-background p-3 text-sm" maxLength={500} value={draft.description} onChange={e=>update('description',e.target.value)} placeholder="Optional description"/></label></div></div>
+                    <div className="grid gap-3 sm:grid-cols-2"><label className={field}>SKU *<Input required maxLength={50} value={draft.sku} onChange={e=>update('sku',e.target.value)}/></label><label className={field}>Barcode<Input maxLength={64} value={draft.barcode} onChange={e=>update('barcode',e.target.value)} placeholder="Scan or enter barcode"/></label><label className={field}>Category *<select required className={control} value={draft.category} onChange={e=>update('category',e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select></label><label className={field}>Brand<Input maxLength={80} value={draft.brand} onChange={e=>update('brand',e.target.value)} placeholder="Optional brand"/></label><label className={field}>Unit of measurement *<select className={control} value={draft.unit} onChange={e=>update('unit',e.target.value)}>{['Piece','Pack','Box','Case','Kilogram','Liter'].map(u=><option key={u}>{u}</option>)}</select></label><label className={field}>Product status<select className={control} value={draft.active?'Active':'Inactive'} onChange={e=>update('active',e.target.value==='Active')}><option>Active</option><option>Inactive</option></select></label></div>
+                </section>
+                <section className={section}><h3 className="text-sm font-semibold">Pricing</h3><div className="grid gap-3 sm:grid-cols-2"><label className={field}>Cost price (PHP)<Input type="number" min="0" max="1000000" step="0.01" value={draft.cost} onChange={e=>update('cost',e.target.value)} placeholder="0.00"/></label><label className={field}>Retail price (PHP) *<Input required type="number" min="0" max="1000000" step="0.01" value={draft.price} onChange={e=>update('price',e.target.value)} placeholder="0.00"/></label></div>{margin!==null&&<p className="text-xs text-muted-foreground">Estimated gross margin: <strong className="text-foreground">{margin}%</strong></p>}<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.wholesale} onChange={e=>update('wholesale',e.target.checked)}/>Enable wholesale pricing</label>{draft.wholesale&&<div className="grid gap-3 sm:grid-cols-2"><label className={field}>Wholesale price (PHP) *<Input required type="number" min="0" max="1000000" step="0.01" value={draft.wholesalePrice} onChange={e=>update('wholesalePrice',e.target.value)}/></label><label className={field}>Minimum wholesale quantity *<Input required type="number" min="1" step="1" value={draft.minimum} onChange={e=>update('minimum',e.target.value)}/></label></div>}</section>
+                <section className={section}><h3 className="text-sm font-semibold">Inventory configuration</h3><div className="grid gap-3 sm:grid-cols-2"><label className={field}>Reorder level<Input required type="number" min="0" step="1" value={draft.reorder} onChange={e=>update('reorder',e.target.value)}/></label><label className={field}>Preferred supplier<Input maxLength={100} value={draft.supplier} onChange={e=>update('supplier',e.target.value)} placeholder="Optional supplier name"/></label></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.batch} onChange={e=>{update('batch',e.target.checked);if(!e.target.checked)update('expiry',false);}}/>Enable batch tracking</label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.expiry} onChange={e=>{update('expiry',e.target.checked);if(e.target.checked)update('batch',true);}}/>Track expiration dates</label><p className="text-xs text-muted-foreground">New products start with zero stock. Record initial inventory through Stock In when implemented.</p></section>
+            </div>
+            <footer className="shrink-0 space-y-2 border-t bg-background px-5 py-3">{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}<div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onCancel}>Cancel</Button><Button type="submit" disabled={reading}>{reading?'Reading image…':product?'Save preview changes':'Create preview product'}</Button></div></footer>
+        </form>
+    </DialogContent></Dialog>;
+}
