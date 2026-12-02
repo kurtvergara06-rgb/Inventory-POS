@@ -4,6 +4,7 @@ import { ArrowLeft, Check, Clock, Pencil, Search, ShieldCheck, UserCheck, UserPl
 import AdminTabs from '@/components/admin-tabs';
 import KpiGrid from '@/components/kpi-grid';
 import { Button } from '@/components/ui/button';
+import { loadAccounts,activeBranchNames } from '@/lib/branch-demo';
 import AccountForm from '@/components/account-form';
 import { employeeId } from '@/lib/team-account';
 import type { Account, Status } from '@/lib/team-account';
@@ -11,21 +12,13 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { roles, useWorkspacePreview } from '@/lib/workspace-preview';
 import type { PreviewRole } from '@/lib/workspace-preview';
 
-const initial:Account[]=[
-{id:1,name:'Alex Morgan',email:'alex@example.test',role:'Administrator',branch:'All branches',status:'Active'},
-{id:2,name:'Jamie Cruz',email:'jamie@example.test',role:'Manager',branch:'Main branch',status:'Active'},
-{id:3,name:'Sam Reyes',email:'sam@example.test',role:'Inventory Officer',branch:'Main branch',status:'Active'},
-{id:4,name:'Taylor Santos',email:'taylor@example.test',role:'Cashier',branch:'Main branch',status:'Active'},
-{id:5,name:'Jordan Lim',email:'jordan@example.test',role:'Cashier',branch:'Main branch',status:'Inactive'},
-{id:6,name:'Casey Garcia',email:'casey@example.test',role:'',branch:'',status:'Pending'},
-{id:7,name:'Robin Tan',email:'robin@example.test',role:'',branch:'',status:'Pending'},
-];
+
 const descriptions:Record<PreviewRole,string>={'Administrator':'Business governance and access control','Manager':'Business operations and approvals','Inventory Officer':'Catalog, stock and receiving','Cashier':'Checkout and assigned sales'};
 const modules=['Dashboard','Point of Sale','Sales','Inventory','Purchasing','Reports','Approvals','User Management','Settings','Audit Logs'];
 const defaults:Record<PreviewRole,string[]>={'Administrator':modules,'Manager':modules.slice(0,7),'Inventory Officer':['Dashboard','Inventory','Purchasing','Reports'],'Cashier':['Dashboard','Point of Sale','Sales']};
 type Demo={accounts:Account[];permissions:Record<PreviewRole,string[]>};
 const key='commerce-team-demo-v1';
-function load():Demo {try{const raw=sessionStorage.getItem(key);if(raw)return JSON.parse(raw) as Demo;}catch{/* use sample data */}return {accounts:initial,permissions:defaults};}
+function load():Demo {try{const raw=sessionStorage.getItem(key);if(raw)return JSON.parse(raw) as Demo;}catch{/* use sample data */}return {accounts:loadAccounts(),permissions:defaults};}
 const control='h-9 rounded-md border bg-background px-3 text-sm';
 const tones:Record<Status,string>={Active:'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',Pending:'bg-amber-500/10 text-amber-700 dark:text-amber-300',Inactive:'bg-muted text-muted-foreground',Suspended:'bg-red-500/10 text-red-700 dark:text-red-300',Rejected:'bg-red-500/10 text-red-700 dark:text-red-300'};
 export default function Team({path='/team'}:{path?:string}){
@@ -39,7 +32,7 @@ export default function Team({path='/team'}:{path?:string}){
  const pending=path==='/team/pending',isRoles=path==='/team/roles',isPermissions=path==='/team/permissions';
  const filtered=accounts.filter(a=>(pending?a.status==='Pending':a.status!=='Pending'&&a.status!=='Rejected')&&(a.name+' '+a.email+' '+employeeId(a.id)).toLowerCase().includes(query.toLowerCase())&&(filter==='All roles'||a.role===filter)&&(statusFilter==='All statuses'||a.status===statusFilter));
  function edit(a:Account){setEditor({...a});}
- function create(){edit({id:Math.max(0,...accounts.map(a=>a.id))+1,name:'',email:'',role:'Cashier',branch:'Main branch',status:'Active'});}
+ function create(){edit({id:Math.max(0,...accounts.map(a=>a.id))+1,name:'',email:'',role:'Cashier',branch:activeBranchNames()[0]??'',status:'Active'});}
  function saveAccount(a:Account){const existing=accounts.some(x=>x.id===a.id);save({...demo,accounts:existing?accounts.map(x=>x.id===a.id?a:x):[...accounts,a]});setEditor(null);setNotice(existing?'Demo account updated. No real account changed.':a.setupMethod==='invite'?'Demo account created; invitation simulated. No email sent.':'Demo account created; temporary password setup simulated. No credentials stored.');}
  if(role!=='Administrator')return <main className="p-6"><Head title="User Management"/><p className="text-sm text-muted-foreground">Select Administrator in the workspace preview to explore this demo.</p><Link href="/dashboard" className="mt-3 inline-block text-primary">Back to dashboard</Link></main>;
  return <><Head title="User Management"/><main className="mx-auto w-full max-w-[1600px] space-y-4 p-4 md:p-6">

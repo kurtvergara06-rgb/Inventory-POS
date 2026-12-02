@@ -1,0 +1,23 @@
+import type { Account } from '@/lib/team-account';
+export type Branch={id:number;code:string;name:string;address:string;phone:string;email:string;managerId:number|null;status:'Active'|'Inactive';opening:string;closing:string;main:boolean};
+export type Register={id:number;code:string;name:string;branchId:number;cashierId:number|null;status:'Active'|'Inactive'};
+export type BranchDemo={branches:Branch[];registers:Register[]};
+const initial:Account[]=[
+{id:1,name:'Alex Morgan',email:'alex@example.test',role:'Administrator',branch:'All branches',status:'Active'},
+{id:2,name:'Jamie Cruz',email:'jamie@example.test',role:'Manager',branch:'Main branch',status:'Active'},
+{id:3,name:'Sam Reyes',email:'sam@example.test',role:'Inventory Officer',branch:'Main branch',status:'Active'},
+{id:4,name:'Taylor Santos',email:'taylor@example.test',role:'Cashier',branch:'Main branch',status:'Active'},
+{id:5,name:'Jordan Lim',email:'jordan@example.test',role:'Cashier',branch:'Main branch',status:'Inactive'},
+{id:6,name:'Casey Garcia',email:'casey@example.test',role:'',branch:'',status:'Pending'},
+{id:7,name:'Robin Tan',email:'robin@example.test',role:'',branch:'',status:'Pending'},
+];
+const key='commerce-branches-demo-v1';
+export function loadAccounts():Account[]{try{const raw=sessionStorage.getItem('commerce-team-demo-v1');if(raw){const data=JSON.parse(raw);if(Array.isArray(data.accounts))return data.accounts;}}catch{/* demo fallback */}return initial;}
+export function loadBranches():BranchDemo{try{const raw=sessionStorage.getItem(key);if(raw){const data=JSON.parse(raw);if(Array.isArray(data.branches)&&Array.isArray(data.registers))return data;}}catch{/* demo fallback */}
+return {branches:[
+{id:1,code:'BR-001',name:'Main branch',address:'Sample city center',phone:'',email:'',managerId:2,status:'Active',opening:'08:00',closing:'20:00',main:true},
+{id:2,code:'BR-002',name:'North branch',address:'Sample north district',phone:'',email:'',managerId:null,status:'Active',opening:'08:00',closing:'20:00',main:false},
+{id:3,code:'BR-003',name:'South branch',address:'Sample south district',phone:'',email:'',managerId:null,status:'Inactive',opening:'08:00',closing:'20:00',main:false}
+],registers:[{id:1,code:'REG-001',name:'Checkout 01',branchId:1,cashierId:4,status:'Active'},{id:2,code:'REG-002',name:'Checkout 02',branchId:1,cashierId:null,status:'Active'},{id:3,code:'REG-003',name:'Checkout 01',branchId:2,cashierId:null,status:'Active'}]};}
+export function saveBranches(data:BranchDemo){sessionStorage.setItem(key,JSON.stringify(data));}
+export function activeBranchNames(){return loadBranches().branches.filter(b=>b.status==='Active').map(b=>b.name);}

@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { roles } from '@/lib/workspace-preview';
 import type { PreviewRole } from '@/lib/workspace-preview';
+import { activeBranchNames } from '@/lib/branch-demo';
 import { employeeId } from '@/lib/team-account';
 import type { Account, SetupMethod, Status } from '@/lib/team-account';
 const field='grid min-w-0 gap-1.5 text-sm';
@@ -13,6 +14,7 @@ const control='h-9 w-full rounded-md border bg-background px-3 text-sm';
 const section='space-y-3 rounded-lg border bg-card p-4';
 type Props={account:Account;accounts:Account[];permissions:Record<PreviewRole,string[]>;onCancel:()=>void;onSave:(account:Account)=>void};
 export default function AccountForm({account,accounts,permissions,onCancel,onSave}:Props){
+ const branchNames=activeBranchNames();
  const exists=accounts.some(a=>a.id===account.id);
  const pending=account.status==='Pending';
  const creating=!exists;
@@ -27,6 +29,7 @@ export default function AccountForm({account,accounts,permissions,onCancel,onSav
   if(accounts.some(x=>x.id!==a.id&&x.email.toLowerCase()===a.email))return setError('Email already exists in the demo.');
   if(a.id===1&&(a.role!=='Administrator'||a.status!=='Active'))return setError('Keep the sample administrator active.');
   if(a.role!=='Administrator'&&a.branch==='All branches')return setError('Choose a specific branch for this role.');
+  if(a.branch!=='All branches'&&!branchNames.includes(a.branch)&&!(a.branch===account.branch&&exists&&a.status!=='Active'))return setError('Select an active branch.');
   onSave(a);
  }
  return <Dialog open onOpenChange={open=>{if(!open)onCancel()}}><DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl" onInteractOutside={e=>e.preventDefault()} onEscapeKeyDown={e=>e.preventDefault()}>
@@ -41,7 +44,7 @@ export default function AccountForm({account,accounts,permissions,onCancel,onSav
  <section className={section}><h3 className="text-sm font-semibold">Account access</h3><div className="grid gap-3 sm:grid-cols-2">
  <label className={field}>Employee ID<Input readOnly value={employeeId(draft.id)}/><span className="text-xs text-muted-foreground">Automatically assigned</span></label>
  <label className={field}>Role *<select required className={control} value={draft.role} onChange={e=>{const role=e.target.value as PreviewRole|'';setDraft(old=>({...old,role,branch:role!=='Administrator'&&old.branch==='All branches'?'':old.branch}));setError('');}}><option value="">Select role</option>{roles.map(r=><option key={r}>{r}</option>)}</select></label>
- <label className={field}>Assigned branch *<select required className={control} value={draft.branch} onChange={e=>update('branch',e.target.value)}><option value="">Select branch</option>{[...(draft.role==='Administrator'?['All branches']:[]),'Main branch','North branch','South branch'].map(b=><option key={b}>{b}</option>)}</select></label>
+ <label className={field}>Assigned branch *<select required className={control} value={draft.branch} onChange={e=>update('branch',e.target.value)}><option value="">Select branch</option>{[...(draft.role==='Administrator'?['All branches']:[]),...branchNames,...(account.branch&&account.branch!=='All branches'&&!branchNames.includes(account.branch)?[account.branch]:[])].map(b=><option key={b}>{b}</option>)}</select></label>
  <label className={field}>Account status{pending?<Input readOnly value="Active upon approval"/>:<select className={control} value={draft.status} onChange={e=>update('status',e.target.value as Status)}>{['Active','Inactive','Suspended'].map(s=><option key={s}>{s}</option>)}</select>}</label>
  </div><div className="space-y-2 rounded-md border bg-muted/30 p-3"><div className="flex items-center gap-2 text-sm font-medium"><ShieldCheck size={16} className="text-primary"/>Role access preview</div><div className="flex flex-wrap gap-1.5">{draft.role?permissions[draft.role].map(p=><span key={p} className="rounded-md border bg-background px-2 py-1 text-xs">{p}</span>):<span className="text-xs text-muted-foreground">Select a role to view its demo permissions.</span>}</div><p className="text-xs text-muted-foreground">Preview only; actual permissions are not enforced.</p></div></section>
  {creating&&<section className={section}><h3 className="text-sm font-semibold">Account setup</h3>{([{id:'invite',label:'Email invitation',detail:'Employee sets their own password after receiving an invitation.',Icon:Mail},{id:'temporary',label:'Temporary password',detail:'Employee must change their password on first login.',Icon:KeyRound}] as const).map(({id,label,detail,Icon})=><label key={id} className={'flex cursor-pointer items-start gap-3 rounded-md border p-3 '+(draft.setupMethod===id?'border-primary bg-primary/5':'')}><input type="radio" name="setupMethod" checked={draft.setupMethod===id} onChange={()=>update('setupMethod',id)} className="mt-1"/><Icon size={18} className="mt-0.5 text-primary"/><span><span className="block text-sm font-medium">{label}</span><span className="block text-xs text-muted-foreground">{detail}</span></span></label>)}{draft.setupMethod==='temporary'&&<div className="space-y-1 rounded-md border p-3"><p className="text-sm font-medium">Password setup preview</p><Input type="password" disabled value="demo-placeholder" aria-label="Simulated temporary password"/><p className="text-xs text-muted-foreground">No password is generated, entered or stored. First-login password change will be enforced by the future backend.</p></div>}<p className="text-xs text-muted-foreground">Email delivery and credential setup are simulated.</p></section>}
