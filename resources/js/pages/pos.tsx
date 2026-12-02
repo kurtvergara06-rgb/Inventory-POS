@@ -1,23 +1,13 @@
 import { Head, Link } from '@inertiajs/react';
 import { Barcode, CreditCard, Minus, Plus, ShoppingCart, Trash2, Wallet, X, Maximize, Minimize } from 'lucide-react';
+import { demoCatalog } from '@/lib/demo-catalog';
 import ProductPhoto from '@/components/product-photo';
 import { useCashierFocus } from '@/lib/cashier-focus';
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 type Product = { sku: string; name: string; category: string; price: number; stock: number; warehouse: string };
-const products: Product[] = [
-    {sku:'SKU-001',name:'Premium Arabica Coffee',category:'Beverages',price:285,stock:84,warehouse:'Main warehouse'},
-    {sku:'SKU-002',name:'Whole Milk 1L',category:'Beverages',price:95,stock:36,warehouse:'Main warehouse'},
-    {sku:'SKU-003',name:'Classic Oat Biscuits',category:'Snacks',price:65,stock:120,warehouse:'Main warehouse'},
-    {sku:'SKU-004',name:'Dark Chocolate 80g',category:'Snacks',price:125,stock:8,warehouse:'Retail stockroom'},
-    {sku:'SKU-005',name:'Liquid Hand Soap 500ml',category:'Household',price:149,stock:42,warehouse:'Retail stockroom'},
-    {sku:'SKU-006',name:'Paper Towels 2-pack',category:'Household',price:110,stock:0,warehouse:'Main warehouse'},
-    {sku:'SKU-007',name:'Mineral Water 500ml',category:'Beverages',price:25,stock:156,warehouse:'Main warehouse'},
-    {sku:'SKU-008',name:'Roasted Cashews 100g',category:'Snacks',price:155,stock:6,warehouse:'Retail stockroom'},
-    {sku:'SKU-009',name:'Dishwashing Liquid 750ml',category:'Household',price:89,stock:25,warehouse:'Main warehouse'},
-    {sku:'SKU-010',name:'Green Tea 20 bags',category:'Beverages',price:135,stock:48,warehouse:'Retail stockroom'},
-];
+const products: Product[] = demoCatalog;
 const currency = new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'});
 
 const categories = ['All products', 'Beverages', 'Snacks', 'Household'];

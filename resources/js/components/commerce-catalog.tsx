@@ -1,3 +1,4 @@
+import { demoCatalog } from '@/lib/demo-catalog';
 import ProductForm from '@/components/product-form';
 import type { Product } from '@/lib/catalog-product';
 import { stockStatus as status } from '@/lib/catalog-product';
@@ -9,22 +10,11 @@ import { ArrowLeft, Boxes, ChevronLeft, ChevronRight, Download, Eye, Pencil, Pac
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
-const initial: Product[] = [
-    {sku:'SKU-001',name:'Premium Arabica Coffee',category:'Beverages',price:285,stock:84,warehouse:'Main warehouse'},
-    {sku:'SKU-002',name:'Whole Milk 1L',category:'Beverages',price:95,stock:36,warehouse:'Main warehouse'},
-    {sku:'SKU-003',name:'Classic Oat Biscuits',category:'Snacks',price:65,stock:120,warehouse:'Main warehouse'},
-    {sku:'SKU-004',name:'Dark Chocolate 80g',category:'Snacks',price:125,stock:8,warehouse:'Retail stockroom'},
-    {sku:'SKU-005',name:'Liquid Hand Soap 500ml',category:'Household',price:149,stock:42,warehouse:'Retail stockroom'},
-    {sku:'SKU-006',name:'Paper Towels 2-pack',category:'Household',price:110,stock:0,warehouse:'Main warehouse'},
-    {sku:'SKU-007',name:'Mineral Water 500ml',category:'Beverages',price:25,stock:156,warehouse:'Main warehouse'},
-    {sku:'SKU-008',name:'Roasted Cashews 100g',category:'Snacks',price:155,stock:6,warehouse:'Retail stockroom'},
-    {sku:'SKU-009',name:'Dishwashing Liquid 750ml',category:'Household',price:89,stock:25,warehouse:'Main warehouse'},
-    {sku:'SKU-010',name:'Green Tea 20 bags',category:'Beverages',price:135,stock:48,warehouse:'Retail stockroom'},
-];
+
 const currency = new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'});
 const control = 'h-9 rounded-md border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring';
 export default function CommerceCatalog({ inventory = false }: { inventory?: boolean }) {
-    const [records,setRecords] = useState(initial);
+    const [records,setRecords] = useState(demoCatalog);
     const [search,setSearch] = useState('');
     const [category,setCategory] = useState('All categories');
     const [availability,setAvailability] = useState('All statuses');
