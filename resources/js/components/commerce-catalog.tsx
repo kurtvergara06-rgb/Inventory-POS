@@ -1,7 +1,7 @@
 import KpiGrid from '@/components/kpi-grid';
 import InventoryTabs from '@/components/inventory-tabs';
-import { Head } from '@inertiajs/react';
-import { Boxes, ChevronLeft, ChevronRight, Download, Eye, Package, Plus, Search, TriangleAlert, PackageX } from 'lucide-react';
+import { Head, Link } from '@inertiajs/react';
+import { ArrowLeft, Boxes, ChevronLeft, ChevronRight, Download, Eye, Package, Plus, Search, TriangleAlert, PackageX } from 'lucide-react';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -51,6 +51,7 @@ export default function CommerceCatalog({ inventory = false }: { inventory?: boo
             <main className="mx-auto w-full max-w-[1600px] space-y-4 p-4 md:p-6">
                 <header className="flex flex-wrap items-center justify-between gap-3">
                     <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Inventory</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">Demo data</span></div><h1 className="text-2xl font-semibold tracking-tight">{title}</h1><p className="mt-1 text-sm text-muted-foreground">{inventory?'Monitor stock levels across your locations.':'Manage products, pricing and availability.'}</p></div>
+                    {inventory&&<Link href="/dashboard" className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm hover:bg-accent"><ArrowLeft size={16}/>Dashboard</Link>}
                     {!inventory&&<button onClick={()=>{setName('');setPrice('');setAdding(true)}} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"><Plus size={16}/>Add product</button>}
                 </header>
                 <InventoryTabs path={inventory?'/inventory':'/products'}/>
