@@ -1,48 +1,36 @@
-import { Link, usePage } from '@inertiajs/react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import { Link } from '@inertiajs/react';
+import { animate } from 'animejs';
+import { Boxes, ChartNoAxesCombined, PackageCheck, ScanBarcode } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
-export default function AuthSplitLayout({
-    children,
-    title,
-    description,
-}: AuthLayoutProps) {
-    const { name } = usePage().props;
-
+export default function AuthSplitLayout({ children, title, description }: AuthLayoutProps) {
+    const form = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (!form.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const animation = animate(form.current, { opacity: [0, 1], y: [10, 0], duration: 350 });
+        return () => { animation.revert(); };
+    }, []);
     return (
-        <div className="relative grid min-h-dvh flex-col items-center justify-center px-8 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0">
-            <div className="relative hidden h-full flex-col bg-muted p-10 text-white lg:flex dark:border-r">
-                <div className="absolute inset-0 bg-zinc-900" />
-                <Link
-                    href={home()}
-                    className="relative z-20 flex items-center text-lg font-medium"
-                >
-                    <AppLogoIcon className="mr-2 size-8 fill-current text-white" />
-                    {name}
-                </Link>
-                <div className="relative z-10 my-auto max-w-xl space-y-6">
-                    <p className="text-sm font-medium tracking-widest text-emerald-300 uppercase">Precision Commerce</p>
-                    <h2 className="text-5xl leading-tight font-semibold tracking-tight">Clarity in every transaction.</h2>
-                    <p className="max-w-md text-lg text-zinc-300">Manage your catalog, inventory and checkout from one focused workspace.</p>
-                    <div className="h-1 w-16 rounded-full bg-emerald-400" />
-                </div>
-                <p className="relative z-10 text-sm text-zinc-400">Inventory &amp; point of sale</p>
-            </div>
-            <div className="w-full lg:p-8">
-                <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
-                    <Link
-                        href={home()}
-                        className="relative z-20 flex items-center justify-center lg:hidden"
-                    >
-                        <AppLogoIcon className="h-10 fill-current text-foreground sm:h-12" />
-                    </Link>
-                    <div className="flex flex-col items-start gap-2 text-left sm:items-center sm:text-center">
-                        <h1 className="text-xl font-medium">{title}</h1>
-                        <p className="text-sm text-balance text-muted-foreground">
-                            {description}
-                        </p>
+        <div className="grid min-h-dvh bg-background text-foreground lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <aside className="relative hidden flex-col overflow-hidden bg-[#18181b] p-12 text-white lg:flex xl:p-16">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 80% 20%, #059669, transparent 48%), linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px)', backgroundSize: '100% 100%, 48px 48px, 48px 48px' }} />
+                <Link href={home()} className="relative flex items-center gap-3 font-semibold"><span className="flex size-10 items-center justify-center rounded-lg bg-emerald-600"><Boxes size={23}/></span><span>Precision Commerce</span></Link>
+                <div className="relative my-auto max-w-lg space-y-7 py-16">
+                    <p className="text-xs font-semibold tracking-[0.2em] text-emerald-300 uppercase">Inventory &amp; point of sale</p>
+                    <h2 className="text-5xl leading-[1.12] font-semibold tracking-tight xl:text-6xl">Clarity in every transaction.</h2>
+                    <p className="max-w-md text-base leading-relaxed text-zinc-300">One focused workspace for your products, stock and everyday sales.</p>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                        {[{label:'Inventory',Icon:PackageCheck},{label:'Checkout',Icon:ScanBarcode},{label:'Insights',Icon:ChartNoAxesCombined}].map(({label,Icon}) => <div key={label} className="rounded-lg border border-white/15 bg-white/5 p-4"><Icon className="mb-3 text-emerald-300" size={22}/><p className="text-sm text-zinc-200">{label}</p></div>)}
                     </div>
+                </div>
+                <p className="relative text-xs text-zinc-400">Precision Commerce · Business management workspace</p>
+            </aside>
+            <div className="flex min-w-0 flex-col items-center justify-center px-6 py-12 sm:px-12">
+                <div ref={form} className="w-full max-w-[400px] space-y-7">
+                    <Link href={home()} className="flex items-center gap-3 font-semibold lg:hidden"><span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Boxes size={23}/></span>Precision Commerce</Link>
+                    <header className="space-y-2"><h1 className="text-3xl font-semibold tracking-tight text-foreground">{title}</h1><p className="text-sm leading-relaxed text-muted-foreground">{description}</p></header>
                     {children}
                 </div>
             </div>
