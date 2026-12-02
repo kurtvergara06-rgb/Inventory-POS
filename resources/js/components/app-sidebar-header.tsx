@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Bell, CheckCheck, CircleAlert, CircleHelp, Package, Truck, Zap, BookOpen, Keyboard, ShoppingCart, ClipboardList, ArrowLeftRight, Users } from 'lucide-react';
+import { ArrowUpRight, Bell, CheckCheck, CircleAlert, CircleHelp, Package, Truck, Zap, BookOpen, Keyboard, ShoppingCart, ClipboardList, ArrowLeftRight, Users, ShieldCheck, Building2, History, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -25,6 +25,11 @@ const sampleAlerts = [
     {id:'catalog',title:'Catalog review',detail:'Review sample product information.',href:'/products',Icon:Package,tone:'text-primary'},
     {id:'sales',title:'Sales review',detail:'Review the sample transaction workspace.',href:'/sales',Icon:Package,tone:'text-primary'},
 ];
+const adminAlerts = [
+    {id:'registration',title:'Registration review',detail:'Review sample employee registration requests.',href:'/team/pending',Icon:Users,tone:'text-amber-500'},
+    {id:'access-review',title:'Access review',detail:'Review demo role permissions.',href:'/team/permissions',Icon:ShieldCheck,tone:'text-primary'},
+    {id:'register-review',title:'Register reconciliation',detail:'Review sample register sessions.',href:'/branches/sessions',Icon:Building2,tone:'text-primary'},
+];
 const iconButton='relative grid size-9 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
 
 export function AppSidebarHeader({breadcrumbs=[]}:{breadcrumbs?:BreadcrumbItemType[]}) {
@@ -33,9 +38,9 @@ export function AppSidebarHeader({breadcrumbs=[]}:{breadcrumbs?:BreadcrumbItemTy
     const fallbackTitle=typeof page.props.title==='string'?page.props.title:'';
     const [help,setHelp]=useState<'guide'|'shortcuts'|null>(null);
     const [read,setRead]=useState<string[]>([]);
-    const alerts=sampleAlerts.filter(alert=>previewIncludes(role,alert.href));
+    const alerts=(role==='Administrator'?adminAlerts:sampleAlerts).filter(alert=>previewIncludes(role,alert.href));
     const unread=alerts.some(alert=>!read.includes(alert.id));
-    const adminActions=[{label:'Manage users',href:'/team',Icon:Users},{label:'Manage branches',href:'/branches',Icon:ClipboardList},{label:'Review approvals',href:'/approvals',Icon:ClipboardList},{label:'View audit logs',href:'/audit-logs',Icon:ClipboardList}];
+    const adminActions=[{label:'Manage users',href:'/team',Icon:Users},{label:'Manage branches',href:'/branches',Icon:Building2},{label:'Review register sessions',href:'/branches/sessions',Icon:ClipboardList},{label:'View audit logs',href:'/audit-logs',Icon:History},{label:'Business settings',href:'/business-settings',Icon:Settings}];
     const actions=role==='Administrator'?adminActions:quickActions.filter(action=>previewIncludes(role,action.permission??action.href));
     return <>
         <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border/50 px-3 py-2 md:px-4">
@@ -65,6 +70,6 @@ export function AppSidebarHeader({breadcrumbs=[]}:{breadcrumbs?:BreadcrumbItemTy
                 <label className="flex items-center gap-2 text-xs text-muted-foreground"><span className="hidden xl:inline">UI preview</span><select aria-label="Preview workspace role (not actual permissions)" value={role} onChange={event=>{setRole(event.target.value as PreviewRole);router.visit('/dashboard')}} className="max-w-[116px] rounded-md border bg-card px-2 py-1.5 text-xs text-foreground sm:max-w-[160px]">{roles.map(option=><option key={option}>{option}</option>)}</select></label>
             </div>
         </header>
-        <Dialog open={help!==null} onOpenChange={open=>{if(!open)setHelp(null)}}><DialogContent><DialogHeader><DialogTitle>{help==='guide'?'User guide':'Keyboard shortcuts'}</DialogTitle><DialogDescription>Precision Commerce · UI preview</DialogDescription></DialogHeader>{help==='guide'?<div className="space-y-3 text-sm text-muted-foreground"><p>Use the sidebar to open the modules available in your selected workspace preview.</p><p>Quick actions open frequently used pages. Notifications link to relevant workspaces and currently contain demo alerts only.</p><p>Business records and payments are not connected yet. Appearance preferences remain in account settings.</p></div>:<div className="space-y-3 text-sm"><div className="flex justify-between"><span>Close dialog</span><kbd className="rounded border px-2">Esc</kbd></div><div className="flex justify-between"><span>Navigate controls</span><kbd className="rounded border px-2">Tab</kbd></div>{previewIncludes(role,'/pos')&&<><div className="flex justify-between"><span>POS product search</span><kbd className="rounded border px-2">F2</kbd></div><div className="flex justify-between"><span>POS payment preview</span><kbd className="rounded border px-2">F9</kbd></div></>}</div>}</DialogContent></Dialog>
+        <Dialog open={help!==null} onOpenChange={open=>{if(!open)setHelp(null)}}><DialogContent><DialogHeader><DialogTitle>{help==='guide'?'User guide':'Keyboard shortcuts'}</DialogTitle><DialogDescription>Precision Commerce · UI preview</DialogDescription></DialogHeader>{help==='guide'?<div className="space-y-3 text-sm text-muted-foreground"><p>Use the sidebar to open the modules available in your selected workspace preview.</p><p>Quick actions open frequently used pages. Notifications link to relevant workspaces and currently contain demo alerts only.</p><p>Business records and payments are not connected yet. Appearance preferences remain in account settings.</p></div>:<div className="space-y-3 text-sm"><div className="flex justify-between"><span>Close dialog</span><kbd className="rounded border px-2">Esc</kbd></div><div className="flex justify-between"><span>Navigate controls</span><kbd className="rounded border px-2">Tab</kbd></div>{role!=='Administrator'&&previewIncludes(role,'/pos')&&<><div className="flex justify-between"><span>POS product search</span><kbd className="rounded border px-2">F2</kbd></div><div className="flex justify-between"><span>POS payment preview</span><kbd className="rounded border px-2">F9</kbd></div></>}</div>}</DialogContent></Dialog>
     </>;
 }

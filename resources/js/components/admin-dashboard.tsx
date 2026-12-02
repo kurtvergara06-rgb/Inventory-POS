@@ -7,7 +7,7 @@ const metrics: KpiMetric[] = [
     {label:'Active users',value:12,detail:'Across sample branches',icon:Users,tone:'positive'},
     {label:'Default roles',value:4,detail:'Business role templates',icon:ShieldCheck},
     {label:'Active branches',value:3,detail:'Illustrative business locations',icon:Building2,tone:'positive'},
-    {label:'Pending approvals',value:5,detail:'Illustrative operational requests',icon:ClipboardCheck,tone:'warning'},
+    {label:'Pending registrations',value:2,detail:'Illustrative account requests',icon:ClipboardCheck,tone:'warning'},
 ];
 const activities = [
     {title:'User account created',detail:'Administrator · Users & Permissions',time:'10:30 AM',Icon:UserPlus},
@@ -38,7 +38,7 @@ export default function AdminDashboard() {
                 <article className="rounded-lg border bg-card p-4"><h2 className="mb-1 text-sm font-semibold">Quick actions</h2><p className="mb-3 text-xs text-muted-foreground">Administration workspaces</p><div className="space-y-2">{actions.map(({label,href,Icon})=><Link key={href} href={href} className="flex items-center gap-3 rounded-md border px-3 py-2.5 text-xs font-medium hover:bg-accent"><Icon size={16} className="text-primary"/><span className="flex-1">{label}</span><ArrowUpRight size={14} className="text-muted-foreground"/></Link>)}</div></article>
             </section>
             <section className="rounded-lg border bg-card p-4"><h2 className="text-sm font-semibold">Access overview</h2><p className="mt-1 text-xs text-muted-foreground">Four default role templates · permissions are not enforced by this preview</p><div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{[{name:'Administrator',detail:'Business administration'},{name:'Manager',detail:'Operations and approvals'},{name:'Inventory Officer',detail:'Stock and receiving'},{name:'Cashier',detail:'Checkout and sales'}].map(item=><div key={item.name} className="rounded-md border p-3"><p className="text-sm font-medium">{item.name}</p><p className="mt-1 text-xs text-muted-foreground">{item.detail}</p></div>)}</div></section>
-            <p className="text-xs text-muted-foreground">Design preview only. Users, branches, approvals and audit events shown here are fictional. Actual account administration and RBAC are not implemented.</p>
+            <p className="text-xs text-muted-foreground">Design preview only. Users, branches, registrations and audit events shown here are fictional. Actual account administration and RBAC are not implemented.</p>
         </main>
     </>;
 }
