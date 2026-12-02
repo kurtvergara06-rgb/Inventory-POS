@@ -1,5 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeftRight, Boxes, Building2, ChartNoAxesCombined, ChartPie, ClipboardList, History, Layers, LayoutGrid, Package, PackageCheck, Receipt, RotateCcw, ShoppingBag, ShoppingCart, Tags, Truck, Users, UsersRound, Wallet, Warehouse } from 'lucide-react';
+import { useCurrentUrl } from '@/hooks/use-current-url';
+import { ChevronRight } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -29,6 +31,11 @@ const groups: { label: string; items: NavItem[] }[] = [
 
 export function AppSidebar() {
     const { role } = useWorkspacePreview();
+    const { isCurrentUrl } = useCurrentUrl();
+    const available = groups.map(group => ({ ...group, items: group.items.filter(item => previewIncludes(role, typeof item.href === 'string' ? item.href : '/dashboard')) })).filter(group => group.items.length > 0);
+    const active = available.find(group => group.items.some(item => isCurrentUrl(item.href)));
+    const moduleIcons = { Overview: LayoutGrid, Commerce: ShoppingCart, Inventory: Boxes, Procurement: ShoppingBag, Analytics: ChartPie, Administration: UsersRound };
+    const moduleNames: Record<string,string> = { Overview:'Overview', Commerce:'Commerce', Inventory:'Inventory', Procurement:'Purchasing', Analytics:'Reports', Administration:'Administration' };
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -43,8 +50,24 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent>
-                {groups.map(group => ({...group, items: group.items.filter(item => previewIncludes(role, typeof item.href === 'string' ? item.href : '/dashboard'))})).filter(group => group.items.length > 0).map(group => <NavMain key={group.label} label={group.label} items={group.items} />)}
+            <SidebarContent className="commerce-sidebar-scroll gap-3">
+                <div className="px-2">
+                    <p className="mb-1 px-2 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase group-data-[collapsible=icon]:hidden">Workspaces</p>
+                    <SidebarMenu>
+                        {available.map(group => {
+                            const Icon = moduleIcons[group.label as keyof typeof moduleIcons];
+                            const target = group.items.find(item => item.href !== '/pos') ?? group.items[0];
+                            return <SidebarMenuItem key={group.label}>
+                                <SidebarMenuButton asChild isActive={active?.label === group.label} tooltip={{children:moduleNames[group.label]}}>
+                                    <Link href={target.href}><Icon/><span>{moduleNames[group.label]}</span><ChevronRight className="ml-auto size-3 opacity-60 group-data-[collapsible=icon]:hidden"/></Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>;
+                        })}
+                    </SidebarMenu>
+                </div>
+                {active && active.label !== 'Overview' && <div className="border-t border-sidebar-border pt-2">
+                    <NavMain key={active.label} label={moduleNames[active.label] + ' tools'} items={active.items}/>
+                </div>}
             </SidebarContent>
 
             <SidebarFooter>
