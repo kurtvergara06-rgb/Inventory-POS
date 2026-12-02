@@ -9,7 +9,7 @@ import type { PreviewRole } from '@/lib/workspace-preview';
 import { activeBranchNames } from '@/lib/branch-demo';
 import { employeeId } from '@/lib/team-account';
 import type { Account, SetupMethod, Status } from '@/lib/team-account';
-const field='grid min-w-0 gap-1.5 text-sm';
+const field='grid min-w-0 content-start gap-1.5 text-sm';
 const control='h-9 w-full rounded-md border bg-background px-3 text-sm';
 const section='space-y-3 rounded-lg border bg-card p-4';
 type Props={account:Account;accounts:Account[];permissions:Record<PreviewRole,string[]>;onCancel:()=>void;onSave:(account:Account)=>void;onReject?:()=>void};
@@ -35,13 +35,13 @@ export default function AccountForm({account,accounts,permissions,onCancel,onSav
  return <Dialog open onOpenChange={open=>{if(!open)onCancel()}}><DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl" onInteractOutside={e=>e.preventDefault()} onEscapeKeyDown={e=>e.preventDefault()}>
  <DialogHeader className="shrink-0 border-b px-5 py-4 pr-12"><DialogTitle>{pending?'Review registration':creating?'Add user':'Edit user'}</DialogTitle><DialogDescription>{pending?'Review submitted information and assign a role and branch before approval.':'Configure a fictional employee account. No real credentials or invitations are created.'}</DialogDescription></DialogHeader>
  <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col"><div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-5">
- <section className={section}><h3 className="text-sm font-semibold">{pending?'Applicant information':'Personal information'}</h3>{pending&&<span className="inline-flex rounded-md bg-amber-500/10 px-2 py-1 text-xs text-amber-700 dark:text-amber-300">Pending review · Demo</span>}<div className="grid gap-3 sm:grid-cols-2">
+ <section className={section}><h3 className="text-sm font-semibold">{pending?'Applicant information':'Personal information'}</h3>{pending&&<span className="inline-flex rounded-md bg-amber-500/10 px-2 py-1 text-xs text-amber-700 dark:text-amber-300">Pending review · Demo</span>}<div className="grid items-start gap-3 sm:grid-cols-2">
  <label className={field}>First name *<Input readOnly={pending} required maxLength={60} value={draft.firstName} onChange={e=>update('firstName',e.target.value)}/></label>
  <label className={field}>Last name *<Input readOnly={pending} required maxLength={60} value={draft.lastName} onChange={e=>update('lastName',e.target.value)}/></label>
  <label className={field}>Email address *<Input readOnly={pending} required type="email" maxLength={254} value={draft.email} onChange={e=>update('email',e.target.value)} placeholder="employee@example.test"/></label>
  <label className={field}>Contact number<Input readOnly={pending} type="tel" maxLength={25} value={draft.phone} onChange={e=>update('phone',e.target.value)} placeholder="Optional · +63"/></label>
  </div></section>
- <section className={section}><h3 className="text-sm font-semibold">Account access</h3><div className="grid gap-3 sm:grid-cols-2">
+ <section className={section}><h3 className="text-sm font-semibold">Account access</h3><div className="grid items-start gap-3 sm:grid-cols-2">
  <label className={field}>Employee ID<Input readOnly value={employeeId(draft.id)}/><span className="text-xs text-muted-foreground">Automatically assigned</span></label>
  <label className={field}>{pending?'Assign role *':'Role *'}<select required className={control} value={draft.role} onChange={e=>{const role=e.target.value as PreviewRole|'';setDraft(old=>({...old,role,branch:role!=='Administrator'&&old.branch==='All branches'?'':old.branch}));setError('');}}><option value="">Select role</option>{roles.map(r=><option key={r}>{r}</option>)}</select></label>
  <label className={field}>Assigned branch *<select required className={control} value={draft.branch} onChange={e=>update('branch',e.target.value)}><option value="">Select branch</option>{[...(draft.role==='Administrator'?['All branches']:[]),...branchNames,...(account.branch&&account.branch!=='All branches'&&!branchNames.includes(account.branch)?[account.branch]:[])].map(b=><option key={b}>{b}</option>)}</select></label>
