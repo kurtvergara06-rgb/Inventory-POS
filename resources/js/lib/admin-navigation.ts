@@ -8,6 +8,10 @@ export const adminSections = [
                 "href": "/team"
             },
             {
+                "label": "Pending Requests",
+                "href": "/team/pending"
+            },
+            {
                 "label": "Roles",
                 "href": "/team/roles"
             },

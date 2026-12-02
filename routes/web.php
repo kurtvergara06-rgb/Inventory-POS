@@ -7,8 +7,9 @@ Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'logi
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
     Route::inertia('business-operations', 'business-operations')->name('business.operations');
-    Route::inertia('team/roles', 'module-preview', ['title' => 'Roles', 'path' => '/team/roles'])->name('preview.team.roles');
-    Route::inertia('team/permissions', 'module-preview', ['title' => 'Permissions', 'path' => '/team/permissions'])->name('preview.team.permissions');
+    Route::inertia('team/pending', 'team', ['title' => 'Pending Requests', 'path' => '/team/pending'])->name('preview.team.pending');
+    Route::inertia('team/roles', 'team', ['title' => 'Roles', 'path' => '/team/roles'])->name('preview.team.roles');
+    Route::inertia('team/permissions', 'team', ['title' => 'Permissions', 'path' => '/team/permissions'])->name('preview.team.permissions');
     Route::inertia('branches/registers', 'module-preview', ['title' => 'Registers', 'path' => '/branches/registers'])->name('preview.branches.registers');
     Route::inertia('audit-logs/accounts', 'module-preview', ['title' => 'Account Activity', 'path' => '/audit-logs/accounts'])->name('preview.audit-logs.accounts');
     Route::inertia('audit-logs/records', 'module-preview', ['title' => 'Record Changes', 'path' => '/audit-logs/records'])->name('preview.audit-logs.records');
@@ -44,7 +45,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('inventory-reports', 'module-preview', ['title' => 'Inventory Reports', 'path' => '/inventory-reports'])->name('preview.inventory-reports');
     Route::inertia('profit-reports', 'module-preview', ['title' => 'Profit Reports', 'path' => '/profit-reports'])->name('preview.profit-reports');
     Route::inertia('branches', 'module-preview', ['title' => 'Branches', 'path' => '/branches'])->name('preview.branches');
-    Route::inertia('team', 'module-preview', ['title' => 'Users & Permissions', 'path' => '/team'])->name('preview.team');
+    Route::inertia('team', 'team', ['title' => 'Users & Permissions', 'path' => '/team'])->name('preview.team');
     Route::inertia('audit-logs', 'module-preview', ['title' => 'Audit Logs', 'path' => '/audit-logs'])->name('preview.audit-logs');
 });
 
