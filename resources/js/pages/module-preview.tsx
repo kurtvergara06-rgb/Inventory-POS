@@ -1,7 +1,8 @@
+import KpiGrid from '@/components/kpi-grid';
 import InventoryTabs from '@/components/inventory-tabs';
 import { inventorySection } from '@/lib/inventory-navigation';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, ClipboardList } from 'lucide-react';
+import { ArrowLeft, ClipboardList, BarChart3, Activity, Layers, CircleAlert } from 'lucide-react';
 
 const columns: Record<string, string[]> = {
     '/products/units': ["Unit","Abbreviation","Description","Status"],
@@ -126,6 +127,160 @@ const columns: Record<string, string[]> = {
     ]
 };
 
+const plannedMetrics: Record<string,string[]> = {
+    "/sales": [
+        "Total transactions",
+        "Sales revenue",
+        "Completed sales",
+        "Voided sales"
+    ],
+    "/returns": [
+        "Total requests",
+        "Pending approval",
+        "Approved returns",
+        "Refund amount"
+    ],
+    "/customers": [
+        "Total customers",
+        "Retail customers",
+        "Wholesale accounts",
+        "Active accounts"
+    ],
+    "/categories": [
+        "Total categories",
+        "Active categories",
+        "Assigned products",
+        "Unassigned products"
+    ],
+    "/products/units": [
+        "Total units",
+        "Active units",
+        "Base units",
+        "Conversion units"
+    ],
+    "/products/brands": [
+        "Total brands",
+        "Active brands",
+        "Assigned products",
+        "Unbranded products"
+    ],
+    "/stock-count": [
+        "Total counts",
+        "In progress",
+        "Completed counts",
+        "Discrepancies"
+    ],
+    "/batches": [
+        "Total batches",
+        "Active batches",
+        "Expiring soon",
+        "Expired batches"
+    ],
+    "/inventory/expiration": [
+        "Tracked batches",
+        "Expiring soon",
+        "Expired batches",
+        "Units at risk"
+    ],
+    "/stock-movements": [
+        "Total movements",
+        "Inbound units",
+        "Outbound units",
+        "Pending movements"
+    ],
+    "/stock-movements/in": [
+        "Inbound records",
+        "Received units",
+        "Pending receipts",
+        "Completed receipts"
+    ],
+    "/stock-movements/out": [
+        "Outbound records",
+        "Released units",
+        "Pending releases",
+        "Completed releases"
+    ],
+    "/stock-movements/transfers": [
+        "Total transfers",
+        "Pending transfers",
+        "In transit",
+        "Completed transfers"
+    ],
+    "/stock-movements/adjustments": [
+        "Total adjustments",
+        "Pending approval",
+        "Positive adjustments",
+        "Negative adjustments"
+    ],
+    "/warehouses": [
+        "Total locations",
+        "Active locations",
+        "Stored products",
+        "Units on hand"
+    ],
+    "/warehouses/stock": [
+        "Stock locations",
+        "Distinct SKUs",
+        "Available units",
+        "Low stock"
+    ],
+    "/purchase-orders": [
+        "Total orders",
+        "Pending approval",
+        "Open orders",
+        "Order value"
+    ],
+    "/receiving": [
+        "Total receipts",
+        "Pending receipts",
+        "Received units",
+        "Completed receipts"
+    ],
+    "/suppliers": [
+        "Total suppliers",
+        "Active suppliers",
+        "Open purchase orders",
+        "Outstanding balance"
+    ],
+    "/sales-reports": [
+        "Sales revenue",
+        "Transactions",
+        "Average sale",
+        "Refunds"
+    ],
+    "/inventory-reports": [
+        "Total SKUs",
+        "Units on hand",
+        "Low stock",
+        "Stock value"
+    ],
+    "/profit-reports": [
+        "Revenue",
+        "Cost of goods",
+        "Gross profit",
+        "Gross margin"
+    ],
+    "/branches": [
+        "Total branches",
+        "Active branches",
+        "Registers",
+        "Assigned users"
+    ],
+    "/team": [
+        "Total users",
+        "Active users",
+        "Inactive users",
+        "Assigned roles"
+    ],
+    "/audit-logs": [
+        "Total events",
+        "Today's events",
+        "Account changes",
+        "Record changes"
+    ]
+};
+const metricIcons = [BarChart3, Activity, Layers, CircleAlert];
+
 export default function ModulePreview({ title, path }: { title: string; path: string }) {
     const section=inventorySection(path);
     const fields = columns[path] ?? ['Reference', 'Status'];
@@ -138,6 +293,7 @@ export default function ModulePreview({ title, path }: { title: string; path: st
                     <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm"><ArrowLeft size={16}/>Dashboard</Link>
                 </header>
                 {section && <InventoryTabs path={path}/>}
+                <KpiGrid metrics={(plannedMetrics[path] ?? ['Total records','Active records','Pending records','Exceptions']).map((label,index)=>({label,value:'—',detail:'Awaiting data integration',icon:metricIcons[index]}))}/>
                 <section className="overflow-hidden rounded-lg border bg-card">
                     <div className="border-b p-4 text-sm font-medium">{section ? section.tabs.find(tab=>tab.href===path)?.label : 'Planned records'}</div>
                     <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-left text-sm"><thead className="bg-muted/40 text-xs text-muted-foreground"><tr>{fields.map(field=><th key={field} scope="col" className="px-4 py-3 font-medium">{field}</th>)}</tr></thead><tbody><tr><td colSpan={fields.length}><div className="flex min-h-48 flex-col items-center justify-center gap-2 text-center text-muted-foreground"><ClipboardList size={28}/><p className="font-medium text-foreground">Module design pending</p><p className="text-xs">No records are stored or simulated on this screen.</p></div></td></tr></tbody></table></div>

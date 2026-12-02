@@ -1,17 +1,19 @@
 import { Head, Link } from '@inertiajs/react';
+import KpiGrid from '@/components/kpi-grid';
+import type { KpiMetric } from '@/components/kpi-grid';
 import { animate } from 'animejs';
-import { ArrowDownRight, ArrowUpRight, Boxes, CircleAlert, Package, ShoppingCart, Wallet } from 'lucide-react';
+import { ArrowUpRight, Boxes, CircleAlert, Package, ShoppingCart, Wallet } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useWorkspacePreview } from '@/lib/workspace-preview';
 import RoleDashboard from '@/components/role-dashboard';
 import { dashboard } from '@/routes';
 
-const metrics = [
-    { label: 'Total revenue', value: '₱128,450', change: '+12.8%', icon: Wallet, alert: false },
-    { label: 'Transactions', value: '1,284', change: '+8.2%', icon: ShoppingCart, alert: false },
-    { label: 'Active products', value: '248', change: '+6 items', icon: Package, alert: false },
-    { label: 'Low stock', value: '12', change: 'Needs attention', icon: CircleAlert, alert: true },
+const metrics: KpiMetric[] = [
+    {label:'Total revenue',value:'₱128,450',detail:'+12.8% vs. prior period · demo',icon:Wallet,tone:'positive'},
+    {label:'Transactions',value:1284,detail:'+8.2% vs. prior period · demo',icon:ShoppingCart,tone:'positive'},
+    {label:'Active products',value:248,detail:'Sample product catalog',icon:Package},
+    {label:'Low stock',value:12,detail:'Sample items below reorder level',icon:CircleAlert,tone:'warning'},
 ];
 const week = [{day:'Mon',sales:12400},{day:'Tue',sales:18800},{day:'Wed',sales:15250},{day:'Thu',sales:22500},{day:'Fri',sales:19300},{day:'Sat',sales:24800},{day:'Sun',sales:15400}];
 const prior = [{day:'Mon',sales:11200},{day:'Tue',sales:14500},{day:'Wed',sales:13900},{day:'Thu',sales:18100},{day:'Fri',sales:16800},{day:'Sat',sales:20800},{day:'Sun',sales:14300}];
@@ -39,9 +41,7 @@ function BusinessDashboard() {
                     <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Overview</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">Demo data</span></div><h1 className="text-2xl font-semibold tracking-tight">Business overview</h1><p className="mt-1 text-sm text-muted-foreground">Monitor sales, inventory and daily operations.</p></div>
                     <Link href="/pos" className="inline-flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground">New sale <ArrowUpRight size={15}/></Link>
                 </header>
-                <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Illustrative business metrics">
-                    {metrics.map(({label,value,change,icon:Icon,alert}) => <article key={label} className="rounded-lg border bg-card p-4"><div className="flex items-center justify-between gap-2 text-sm text-muted-foreground"><span>{label}</span><span className="rounded-md bg-muted p-1.5"><Icon size={16}/></span></div><div className="mt-3 text-2xl font-semibold tracking-tight tabular-nums">{value}</div><p className={'mt-2 flex items-center gap-1 text-xs '+(alert?'text-amber-700 dark:text-amber-300':'text-primary')}>{alert?<ArrowDownRight size={13}/>:<ArrowUpRight size={13}/>} {change}</p></article>)}
-                </section>
+                <KpiGrid metrics={metrics}/>
                 <section className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]">
                     <article className="min-w-0 rounded-lg border bg-card p-4">
                         <div className="mb-4 flex flex-wrap items-start justify-between gap-2"><div><h2 className="text-sm font-semibold">Revenue trend</h2><p className="mt-1 text-xs text-muted-foreground">Illustrative weekly sales</p></div><select aria-label="Revenue period" value={period} onChange={e=>setPeriod(e.target.value)} className="rounded-md border bg-background px-2 py-1.5 text-xs"><option value="current">This week</option><option value="prior">Last week</option></select></div>

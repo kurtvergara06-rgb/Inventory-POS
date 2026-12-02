@@ -1,6 +1,7 @@
+import KpiGrid from '@/components/kpi-grid';
 import InventoryTabs from '@/components/inventory-tabs';
 import { Head } from '@inertiajs/react';
-import { Boxes, ChevronLeft, ChevronRight, Download, Eye, Package, Plus, Search, TriangleAlert } from 'lucide-react';
+import { Boxes, ChevronLeft, ChevronRight, Download, Eye, Package, Plus, Search, TriangleAlert, PackageX } from 'lucide-react';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -53,9 +54,12 @@ export default function CommerceCatalog({ inventory = false }: { inventory?: boo
                     {!inventory&&<button onClick={()=>{setName('');setPrice('');setAdding(true)}} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"><Plus size={16}/>Add product</button>}
                 </header>
                 <InventoryTabs path={inventory?'/inventory':'/products'}/>
-                <section className="grid gap-3 sm:grid-cols-3" aria-label="Demo catalog summary">
-                    {[{label:'Total products',value:records.length,Icon:Package},{label:inventory?'Units in stock':'In stock',value:inventory?records.reduce((n,p)=>n+p.stock,0):records.filter(p=>p.stock>10).length,Icon:Boxes},{label:'Needs attention',value:records.filter(p=>p.stock<=10).length,Icon:TriangleAlert}].map(({label,value,Icon})=><article key={label} className="flex items-center justify-between rounded-lg border bg-card p-4"><div><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p></div><span className="rounded-md bg-muted p-2 text-primary"><Icon size={19}/></span></article>)}
-                </section>
+                <KpiGrid metrics={[
+                    {label:'Total products',value:records.length,detail:'All catalog SKUs',icon:Package},
+                    {label:inventory?'Units in stock':'Healthy stock',value:inventory?records.reduce((n,p)=>n+p.stock,0):records.filter(p=>p.stock>10).length,detail:inventory?'Across sample locations':'Products above 10 units',icon:Boxes,tone:'positive'},
+                    {label:'Low stock',value:records.filter(p=>p.stock>0&&p.stock<=10).length,detail:'1–10 units remaining',icon:TriangleAlert,tone:'warning'},
+                    {label:'Out of stock',value:records.filter(p=>p.stock===0).length,detail:'No units available',icon:PackageX,tone:'danger'},
+                ]}/>
                 <section className="overflow-hidden rounded-lg border bg-card">
                     <div className="flex flex-wrap items-center gap-2 border-b p-3">
                         <label className="flex h-9 min-w-[180px] flex-1 items-center gap-2 rounded-md border bg-background px-3 focus-within:ring-2 focus-within:ring-ring"><Search size={16} className="shrink-0 text-muted-foreground"/><input aria-label="Search products" value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}} placeholder="Search products or SKU..." className="w-full bg-transparent text-sm outline-none"/></label>
