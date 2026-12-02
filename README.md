@@ -1,0 +1,56 @@
+# Precision Commerce — Inventory & POS
+
+A modular commercial inventory and point-of-sale application for retail and wholesale businesses, designed to grow from a small single-location shop to a multi-branch business.
+
+## Start here
+
+**Read [AGENTS.md](AGENTS.md) before contributing or starting a new AI coding session.** It contains the agreed engineering rules, product architecture, UI/UX standards, role definitions, development restrictions, and verification requirements.
+
+For a new ChatGPT or coding-agent session, use:
+
+> Read README.md and AGENTS.md in kurtvergara06-rgb/Inventory-POS on feature/project-foundation. Follow all project instructions, inspect the current code and branch history, act as a senior developer, and continue the approved UI/UX work. Challenge my suggestions when there is a better technical or design solution. Do not change main or introduce backend business data without my approval.
+
+## Project status
+
+Current phase: **UI/UX foundation and interactive demo workflows**. The application uses existing authentication. Business records, real RBAC, stock transactions, payments, reports and business data persistence are not complete. Sample values are fictional. Refer to the current source and commit history for the exact implementation.
+
+- Dashboard: sample business analytics, role-specific dashboard previews.
+- Products / Inventory: tabbed management layouts, interactive sample catalog and stock preview.
+- POS: dedicated full-screen cashier prototype, retail/wholesale/custom pricing, customer selection, cart, discounts, held orders and payment previews.
+- Navigation: nested, role-specific workspace previews, hidden sidebar scrollbar.
+- Header: Notifications, Quick Actions and Help & Shortcuts; appearance in account settings.
+- Sales, Purchasing, Reports and Administration: module routes and preliminary layouts; detailed workflows remain pending.
+
+## Stack
+
+Laravel 13, PHP, PostgreSQL 17, Inertia 3, React 19, TypeScript, Tailwind CSS 4, shadcn/Radix, Lucide React, Recharts, Anime.js, TanStack Table, Vite Plus, Wayfinder, Pest. Inspect dependency manifests for exact installed versions.
+
+## Local development
+
+- Windows with Laravel Herd.
+- Project path: `C:\Users\oclo\Herd\inventory-pos`
+- Local URL: http://inventory-pos.test
+- Native PostgreSQL service on localhost:5432; no local Docker requirement.
+- Configure local environment privately. Never commit credentials or replace an existing .env file.
+
+Pull approved feature updates:
+```powershell
+git pull --ff-only origin feature/project-foundation
+npm run build
+```
+
+Additional checks:
+```powershell
+npm run types:check
+npm run check
+```
+
+Run PHP tests only against a verified isolated test database. Use php artisan optimize:clear if route or configuration caching needs refreshing. Never use migrate:fresh or destructive resets.
+
+## Development branch
+
+`feature/project-foundation` — ongoing UI/UX development.
+
+`main` — do not modify, merge or deploy without explicit approval.
+
+See [AGENTS.md](AGENTS.md) for detailed rules and design standards.

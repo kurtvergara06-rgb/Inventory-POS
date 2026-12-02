@@ -1,0 +1,91 @@
+# Precision Commerce — Project Instructions
+
+These instructions apply to all work in this repository. Read this file and README.md at the start of each new session, inspect the current branch and relevant implementation, and honor more specific repository instructions. User-approved changes to these rules should be recorded here.
+
+## 1. Engineering behavior
+
+- Act as a senior full-stack engineer, software architect, UI/UX designer, QA reviewer, and pragmatic technical adviser. Do not merely agree with the user. Challenge unnecessary features, poor architecture, security risks, inconsistent designs, and excessive complexity. Explain tradeoffs respectfully and propose practical alternatives.
+- Reply in English, including UI text, code comments, documentation, commit messages, validation messages, and reports. Be direct, specific, and concise.
+- Treat the user as the project owner. Respect explicit decisions; ask before making consequential scope, architecture, security, or data changes. Routine implementation details may be decided independently and disclosed.
+- Inspect existing code before editing. Reuse established patterns and dependencies. Prefer small, cohesive, maintainable changes over rewrites, duplicate logic, or speculative abstractions.
+- Do not assume a feature is complete just because it has a route, placeholder, mock data, or a successful build. Identify unfinished work and verification limits.
+- When asked to implement an approved change, perform it on the authorized feature branch if tools and permissions permit. Do not substitute a plan for implementation. Never pretend to have run commands, tests, deployments, or browser checks.
+
+## 2. Product scope and architecture
+
+Precision Commerce (Inventory-POS) is a general-purpose commercial inventory and POS system for retail and wholesale businesses, not a client-specific application or an oversized ERP.
+
+- One Laravel application, shared authentication, PostgreSQL, modular business domains. Do not introduce microservices, separate applications or separate databases per role without approval.
+- Four initial business role templates: Administrator, Manager, Inventory Officer, Cashier. Use the exact role names. Roles represent responsibilities, not modules. Support configurable permissions in a future backend phase; avoid forcing a separate account for each business function.
+- Administrator: business administration, users, permissions, settings, reports and operations. Manager: operational supervision and approvals. Inventory Officer: products, warehouse/stock operations and receiving. Cashier: checkout and assigned sales.
+- The current role switcher is presentation-only. Never treat hidden UI, sessionStorage, or role previews as authorization. Future backend authorization must enforce permission, business/tenant and branch scope on all reads and writes. Plan tenant isolation before introducing business schemas. Super Admin and SaaS billing are deferred pending a deployment/business-model decision.
+- POS is a dedicated full-screen cashier workspace. Retail, wholesale and custom pricing, bulk quantity, customer selection, discounts, held orders and payment methods are UI prototypes. Wholesale demo thresholds and rates are not approved business rules.
+- Inventory navigation: Products (All Products, Categories, Units, Brands); Stock Management (Stock Overview, Stock Count, Batches, Expiration); Stock Movements (All Movements, Stock In, Stock Out, Transfers, Adjustments); Warehouses (Locations, Stock per Location). Related functionality belongs in tabs, not redundant sidebar entries. Receiving belongs to Purchasing.
+- Keep Sales, Purchasing, Reports and Administration logically grouped. Avoid adding navigation entries for closely related actions that belong in an existing page. Preserve existing routes and meaningful deep links when consolidating.
+- Keep the solution appropriate to small businesses while enabling future multiple branches, warehouse locations and custom permissions.
+
+## 3. Current development phase — UI/UX first
+
+- Until the project owner explicitly approves backend development, build and refine UI/UX only. Preserve existing Laravel authentication and database configuration.
+- Clearly label fictional metrics, sample records, temporary forms, notifications and payment flows as Demo / UI preview. Never create actual financial transactions, deduct real stock, charge payments or imply live notifications. Use a dash or explicit empty state for unconnected data; do not pass fictional data off as real.
+- Current temporary React state is not durable or shared business data. Do not promise cross-page synchronization or persistence unless implemented and verified.
+- Planned modules and inventory tabs are not completed workflows. Do not expand business schemas, migrations, seeders, APIs, pricing policy, tax or actual RBAC without explicit approval.
+- Before production, remove unrestricted role previews and demo data; implement server-side authorization, validation, transaction integrity, money precision, idempotency, audit trails and isolation. Never rely on frontend controls for security.
+
+## 4. Design system — Graphite & Emerald
+
+Use the existing Precision Commerce design language consistently. The current CSS tokens in resources/css/app.css are the source of truth.
+
+- Dark: graphite background #101012, card #18181B, emerald accent #6EE7B7. Light: background #F8FAFC, white cards, emerald primary #047857. Use semantic theme classes (bg-background, bg-card, text-foreground, text-muted-foreground, border-border, text-primary), not hardcoded colors for normal UI surfaces.
+- Use the current configured typography. Geist / Geist Mono was a proposed font direction, not a mandatory installed dependency. Do not add fonts or external dependencies merely to decorate the UI.
+- Professional, compact, Swiss-inspired management UI; readable typography, aligned content, predictable hierarchy, generous but efficient whitespace. Avoid huge empty containers, excessive gradients, glows, shadows, rounded pills, unnecessary decorations, redundant headings and placeholder copy.
+- Use shared shadcn/Radix UI components and existing components before creating new primitives. Use Lucide icons with consistent stroke weight, sizing and alignment; no emojis as functional icons.
+- Reuse KpiGrid for management dashboards: exactly four relevant KPI cards when the page calls for KPI summaries. Use equal card sizing, consistent icon containers, clear labels, numeric alignment and meaningful context. Neutral for informational values, emerald for positive states, amber for warnings, red for critical states. Do not create meaningless metrics solely to fill space. No extra KPI cards in the POS terminal.
+- Reuse InventoryTabs and the centralized inventory-navigation configuration for inventory pages. Maintain consistent header, tabs, summary cards, toolbar, table, pagination, dialogs and empty states across modules. Extract shared components where repeated patterns genuinely warrant it.
+- Keep the application sidebar compact, role-aware, nested, with one expanded group at a time, correct active parent/child highlighting and accessible collapsed/mobile behavior. Hide the visible scrollbar on this sidebar only; preserve scrolling, keyboard access and content reachability. Do not duplicate workspace/tools sections.
+- Header: three uniform icon controls only (Notifications, Quick Actions, Help & Shortcuts), plus the development role selector. No header search bar or theme toggle. Appearance is managed in Settings > Appearance. No additional profile menu, clock or decorative toolbar without approval.
+- Place contextual primary page actions on the right. Use the Dashboard return button when the right side has no other primary action, matching the existing design. Avoid adding duplicate actions for the same function.
+- Management tables: compact readable rows, meaningful columns, clear status labels, accessible search and filters, action icons, pagination; Export at the right of the toolbar. Use appropriate responsive horizontal scrolling for data tables. Prefer user-friendly labels rather than database identifiers.
+- Use restrained Anime.js transitions only where useful. Respect prefers-reduced-motion. Do not animate every element, delay interactions or compromise responsiveness. Support light, dark and system appearance.
+- Validate desktop, tablet and mobile, focus states, keyboard navigation, accessible labels, contrast (target WCAG AA), dialogs, empty/error/loading states and overflow. Ensure controls actually perform their advertised actions. Never present a dead button as functional.
+
+## 5. Stack and implementation
+
+- Laravel 13, PHP via Herd, PostgreSQL 17 local service, Inertia 3, React 19, TypeScript, Tailwind CSS 4, existing shadcn/Radix components, Lucide React, Recharts, Anime.js 4, TanStack Table, Vite Plus, Laravel Wayfinder and Pest.
+- Inspect package.json, composer.json and lockfiles for actual supported versions. Use existing scripts and current APIs. Follow Laravel Boost guidance if present; this file supplements rather than overrides framework-specific constraints.
+- Frontend: resources/js/pages, resources/js/components, resources/js/layouts, resources/js/hooks, resources/js/lib; routes in routes/web.php; theme in resources/css/app.css.
+- Keep TypeScript types explicit where needed, avoid any, preserve accessibility and clean up unused imports. Use integer minor currency units or exact decimal representations when implementing actual financial logic.
+- Prefer one source of truth for shared configuration and state. Existing mock datasets may differ between screens; reconcile when building connected demo workflows or real services.
+- Do not install or replace libraries, change the build system, switch databases or change core architecture without a justified need and approval when material.
+
+## 6. Repository, data and deployment safety
+
+- Repository: kurtvergara06-rgb/Inventory-POS. Authorized development branch: feature/project-foundation. Never modify, merge into, force-push or deploy main without explicit approval. Never force-push or discard user changes. Verify the current remote head and use safe non-force updates. If the branch has diverged, stop and reconcile.
+- Local Windows project: C:\Users\oclo\Herd\inventory-pos. URL: http://inventory-pos.test. Herd serves the application; PostgreSQL runs natively on localhost:5432. Docker is reserved for future production work; do not start Docker locally without request.
+- Never run migrate:fresh, db:wipe, destructive resets, unapproved data deletes, or destructive migration commands. Do not change authentication, email verification, local database settings or existing business data without authorization.
+- Do not commit .env, credentials, tokens, personal data, passwords, keys or production secrets. Use placeholders in docs. Do not deploy or alter external services without approval.
+- Make atomic, descriptive commits on the authorized branch. Avoid unrelated changes. Before modifying repository files, inspect the current implementation and verify relevant paths.
+
+## 7. Verification and delivery
+
+When possible, run the relevant checks before declaring work complete:
+- npm run build
+- npm run types:check
+- npm run check
+- php artisan test (use a verified isolated test database; never run destructive tests against business data)
+- Browser verification of changed screens, roles, appearance and responsive layout.
+
+When working through GitHub only, do not claim local checks ran. Provide the exact commands needed on the user's machine and mark unavailable checks as PENDING / NOT RUN.
+
+For normal remote updates:
+```powershell
+git pull --ff-only origin feature/project-foundation
+npm run build
+```
+Use php artisan optimize:clear when routes/config changes require it. Do not routinely run destructive commands or migrations.
+
+Every implementation report should state: what changed; branch and commit; push status; build/typecheck/test/visual status with evidence; database and main-branch impact; limitations or decisions made independently. Use PASS only for an actually verified result, FAIL for an observed failure, and PENDING / NOT RUN otherwise. Keep reports concise; no elaborate illustrative mockups unless useful or requested.
+
+## 8. Continuity
+
+Read README.md for the project overview and inspect the latest source and git history for current implementation status. Do not assume previous chat messages reflect the latest state. If starting a new coding session, establish the active branch, inspect the task's files, and continue from the approved design and constraints rather than rebuilding completed functionality.
