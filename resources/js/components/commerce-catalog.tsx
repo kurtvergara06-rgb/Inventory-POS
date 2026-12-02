@@ -1,3 +1,4 @@
+import InventoryTabs from '@/components/inventory-tabs';
 import { Head } from '@inertiajs/react';
 import { Boxes, ChevronLeft, ChevronRight, Download, Eye, Package, Plus, Search, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
@@ -31,7 +32,7 @@ export default function CommerceCatalog({ inventory = false }: { inventory?: boo
     const [price,setPrice] = useState('');
     const [newCategory,setNewCategory] = useState('Beverages');
     const [quantity,setQuantity] = useState('');
-    const title = inventory ? 'Inventory' : 'Products';
+    const title = inventory ? 'Stock Management' : 'Products';
     const categories = [...new Set(records.map(p=>p.category))];
     const filtered = records.filter(p=>(p.name+' '+p.sku+' '+p.warehouse).toLowerCase().includes(search.toLowerCase()) && (category==='All categories'||p.category===category) && (availability==='All statuses'||status(p)===availability));
     const pageSize=8;
@@ -48,9 +49,10 @@ export default function CommerceCatalog({ inventory = false }: { inventory?: boo
             <Head title={title}/>
             <main className="mx-auto w-full max-w-[1600px] space-y-4 p-4 md:p-6">
                 <header className="flex flex-wrap items-center justify-between gap-3">
-                    <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Commerce</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">Demo data</span></div><h1 className="text-2xl font-semibold tracking-tight">{title}</h1><p className="mt-1 text-sm text-muted-foreground">{inventory?'Monitor stock levels across your locations.':'Manage products, pricing and availability.'}</p></div>
+                    <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Inventory</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">Demo data</span></div><h1 className="text-2xl font-semibold tracking-tight">{title}</h1><p className="mt-1 text-sm text-muted-foreground">{inventory?'Monitor stock levels across your locations.':'Manage products, pricing and availability.'}</p></div>
                     {!inventory&&<button onClick={()=>{setName('');setPrice('');setAdding(true)}} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"><Plus size={16}/>Add product</button>}
                 </header>
+                <InventoryTabs path={inventory?'/inventory':'/products'}/>
                 <section className="grid gap-3 sm:grid-cols-3" aria-label="Demo catalog summary">
                     {[{label:'Total products',value:records.length,Icon:Package},{label:inventory?'Units in stock':'In stock',value:inventory?records.reduce((n,p)=>n+p.stock,0):records.filter(p=>p.stock>10).length,Icon:Boxes},{label:'Needs attention',value:records.filter(p=>p.stock<=10).length,Icon:TriangleAlert}].map(({label,value,Icon})=><article key={label} className="flex items-center justify-between rounded-lg border bg-card p-4"><div><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p></div><span className="rounded-md bg-muted p-2 text-primary"><Icon size={19}/></span></article>)}
                 </section>

@@ -9,6 +9,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('products', 'products')->name('products');
     Route::inertia('inventory', 'inventory')->name('inventory');
     Route::inertia('pos', 'pos')->name('pos');
+    Route::inertia('products/units', 'module-preview', ['title' => 'Units', 'path' => '/products/units'])->name('preview.products.units');
+    Route::inertia('products/brands', 'module-preview', ['title' => 'Brands', 'path' => '/products/brands'])->name('preview.products.brands');
+    Route::inertia('inventory/expiration', 'module-preview', ['title' => 'Expiration', 'path' => '/inventory/expiration'])->name('preview.inventory.expiration');
+    Route::inertia('stock-movements/in', 'module-preview', ['title' => 'Stock In', 'path' => '/stock-movements/in'])->name('preview.stock-movements.in');
+    Route::inertia('stock-movements/out', 'module-preview', ['title' => 'Stock Out', 'path' => '/stock-movements/out'])->name('preview.stock-movements.out');
+    Route::inertia('stock-movements/transfers', 'module-preview', ['title' => 'Transfers', 'path' => '/stock-movements/transfers'])->name('preview.stock-movements.transfers');
+    Route::inertia('stock-movements/adjustments', 'module-preview', ['title' => 'Adjustments', 'path' => '/stock-movements/adjustments'])->name('preview.stock-movements.adjustments');
+    Route::inertia('warehouses/stock', 'module-preview', ['title' => 'Stock per Location', 'path' => '/warehouses/stock'])->name('preview.warehouses.stock');
     Route::inertia('sales', 'module-preview', ['title' => 'Sales Transactions', 'path' => '/sales'])->name('preview.sales');
     Route::inertia('returns', 'module-preview', ['title' => 'Returns & Refunds', 'path' => '/returns'])->name('preview.returns');
     Route::inertia('customers', 'module-preview', ['title' => 'Customers', 'path' => '/customers'])->name('preview.customers');
