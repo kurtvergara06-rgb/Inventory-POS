@@ -141,3 +141,31 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* Precision Commerce */
+:root {
+    --background: #f8fafc;
+    --foreground: #18181b;
+    --primary: #047857;
+    --primary-foreground: #ffffff;
+    --ring: #059669;
+    --sidebar: #ffffff;
+    --sidebar-primary: #047857;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #ecfdf5;
+    --sidebar-accent-foreground: #065f46;
+    --chart-1: #059669;
+}
+.dark {
+    --background: #101012;
+    --card: #18181b;
+    --primary: #6ee7b7;
+    --primary-foreground: #052e20;
+    --ring: #34d399;
+    --sidebar: #18181b;
+    --sidebar-primary: #6ee7b7;
+    --sidebar-primary-foreground: #052e20;
+    --sidebar-accent: #15352b;
+    --sidebar-accent-foreground: #a7f3d0;
+    --chart-1: #34d399;
+}
