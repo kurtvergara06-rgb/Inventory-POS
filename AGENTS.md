@@ -105,3 +105,5 @@ Every implementation report should state: what changed; branch and commit; push 
 ## 8. Continuity
 
 Read README.md for the project overview and inspect the latest source and git history for current implementation status. Do not assume previous chat messages reflect the latest state. If starting a new coding session, establish the active branch, inspect the task's files, and continue from the approved design and constraints rather than rebuilding completed functionality.
+
+- Standalone management tables begin directly with the compact toolbar (p-3) followed by column headers and rows; omit redundant section titles, descriptions and decorative icons above the toolbar. Tables without controls begin with column headers. Keep record counts in the footer and accessible names. Retain meaningful headings for dashboard and analytics summary panels, and preserve demo disclosures outside the toolbar. Do not add nonfunctional controls to placeholders.
