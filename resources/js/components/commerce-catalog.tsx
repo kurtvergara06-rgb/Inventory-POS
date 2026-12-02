@@ -48,10 +48,10 @@ export default function CommerceCatalog({ inventory = false }: { inventory?: boo
                 </header>
                 <InventoryTabs path={inventory?'/inventory':'/products'}/>
                 <KpiGrid metrics={[
-                    {label:'Total products',value:records.length,detail:'All catalog SKUs',icon:Package},
+                    {label:'Total products',value:records.length,detail:'All catalog SKUs',icon:Package,tone:'info',accent:true},
                     {label:inventory?'Units in stock':'Healthy stock',value:inventory?records.reduce((n,p)=>n+p.stock,0):records.filter(p=>status(p)==='In stock').length,detail:inventory?'Across sample locations':'Products above reorder level',icon:Boxes,tone:'positive'},
-                    {label:'Low stock',value:records.filter(p=>status(p)==='Low stock').length,detail:'At or below reorder level',icon:TriangleAlert,tone:'warning'},
-                    {label:'Out of stock',value:records.filter(p=>p.stock===0).length,detail:'No units available',icon:PackageX,tone:'danger'},
+                    {label:'Low stock',value:records.filter(p=>status(p)==='Low stock').length,detail:'At or below reorder level',icon:TriangleAlert,tone:'warning',accent:true},
+                    {label:'Out of stock',value:records.filter(p=>p.stock===0).length,detail:'No units available',icon:PackageX,tone:'danger',accent:true},
                 ]}/>
                 <section className="rounded-lg border bg-card">
                     <div className="border-b p-3"><TableToolbar search={search} onSearch={v=>{setSearch(v);setPage(1)}} searchPlaceholder="Search products or SKU..." fields={[{name:'category',label:'Category',type:'select',options:['All categories',...categories].map(v=>({value:v,label:v}))},{name:'status',label:'Stock status',type:'select',options:['All statuses','In stock','Low stock','Out of stock'].map(v=>({value:v,label:v}))}]} filters={{category,status:availability}} defaults={{category:'All categories',status:'All statuses'}} onFilter={v=>{setCategory(v.category);setAvailability(v.status);setPage(1)}} sort={sort} defaultSort="default" onSort={v=>{setSort(v);setPage(1)}} sortOptions={[{value:'default',label:'Default order'},{value:'name',label:'Name (A–Z)'},{value:'reverse',label:'Name (Z–A)'},{value:'high',label:inventory?'Highest stock':'Highest price'},{value:'low',label:inventory?'Lowest stock':'Lowest price'}]} actions={<button onClick={exportPreview} className="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-accent"><Download size={15}/>Export</button>}/></div>

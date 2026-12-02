@@ -11,10 +11,10 @@ import RoleDashboard from '@/components/role-dashboard';
 import { dashboard } from '@/routes';
 
 const metrics: KpiMetric[] = [
-    {label:'Total revenue',value:'₱128,450',detail:'+12.8% vs. prior period · demo',icon:Wallet,tone:'positive'},
-    {label:'Transactions',value:1284,detail:'+8.2% vs. prior period · demo',icon:ShoppingCart,tone:'positive'},
-    {label:'Active products',value:248,detail:'Sample product catalog',icon:Package},
-    {label:'Low stock',value:12,detail:'Sample items below reorder level',icon:CircleAlert,tone:'warning'},
+    {label:'Total revenue',value:'₱128,450',detail:'+12.8% vs. prior period · demo',icon:Wallet,tone:'positive',accent:true},
+    {label:'Transactions',value:1284,detail:'+8.2% vs. prior period · demo',icon:ShoppingCart,tone:'info',accent:true},
+    {label:'Active products',value:248,detail:'Sample product catalog',icon:Package,tone:'structure',accent:true},
+    {label:'Low stock',value:12,detail:'Sample items below reorder level',icon:CircleAlert,tone:'warning',accent:true},
 ];
 const week = [{day:'Mon',sales:12400},{day:'Tue',sales:18800},{day:'Wed',sales:15250},{day:'Thu',sales:22500},{day:'Fri',sales:19300},{day:'Sat',sales:24800},{day:'Sun',sales:15400}];
 const prior = [{day:'Mon',sales:11200},{day:'Tue',sales:14500},{day:'Wed',sales:13900},{day:'Thu',sales:18100},{day:'Fri',sales:16800},{day:'Sat',sales:20800},{day:'Sun',sales:14300}];

@@ -1,6 +1,7 @@
 import { adminSection } from '@/lib/admin-navigation';
 import { useWorkspacePreview } from '@/lib/workspace-preview';
 import KpiGrid from '@/components/kpi-grid';
+import type { KpiMetric } from '@/components/kpi-grid';
 import InventoryTabs from '@/components/inventory-tabs';
 import { inventorySection } from '@/lib/inventory-navigation';
 import { Head, Link } from '@inertiajs/react';
@@ -303,6 +304,13 @@ const plannedMetrics: Record<string,string[]> = {
         "Record changes"
     ]
 };
+function plannedTone(label:string):NonNullable<KpiMetric['tone']>{
+    if (/expired|deleted|voided|rejected|exceptions|discrepancies|negative adjustments/i.test(label)) return 'danger';
+    if (/pending|expiring|low stock|unassigned|unbranded|at risk|refund|outstanding|in transit|in progress/i.test(label)) return 'warning';
+    if (/active|completed|approved|received|available|positive adjustments|enabled/i.test(label) && !/inactive/i.test(label)) return 'positive';
+    if (/assigned|distinct|base units|conversion|roles|margin|value|cost|outbound|inactive/i.test(label)) return 'structure';
+    return 'info';
+}
 const metricIcons = [BarChart3, Activity, Layers, CircleAlert];
 
 export default function ModulePreview({ title, path }: { title: string; path: string }) {
@@ -323,7 +331,7 @@ export default function ModulePreview({ title, path }: { title: string; path: st
                 {inventorySection(path) && <InventoryTabs path={path}/>}
                 
                 {path.startsWith('/business-settings')&&<Link href="/settings/profile" className="inline-flex rounded-md border bg-card px-3 py-2 text-sm hover:bg-accent">Personal account settings</Link>}
-                {!settings&&<KpiGrid metrics={(plannedMetrics[path] ?? ['Total records','Active records','Pending records','Exceptions']).map((label,index)=>({label,value:'—',detail:'Awaiting data integration',icon:metricIcons[index]}))}/>}
+                {!settings&&<KpiGrid metrics={(plannedMetrics[path] ?? ['Total records','Active records','Pending records','Exceptions']).map((label,index)=>({label,value:'—',detail:'Awaiting data integration',icon:metricIcons[index],tone:plannedTone(label),accent:true}))}/>}
                 <section className="overflow-hidden rounded-lg border bg-card">
                     <div className="border-b p-4 text-sm font-medium">{section ? section.tabs.find(tab=>tab.href===path)?.label : 'Planned records'}</div>
                     <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-left text-sm"><thead className="bg-muted/40 text-xs text-muted-foreground"><tr>{fields.map(field=><th key={field} scope="col" className="px-4 py-3 font-medium">{field}</th>)}</tr></thead><tbody><tr><td colSpan={fields.length}><div className="flex min-h-48 flex-col items-center justify-center gap-2 text-center text-muted-foreground"><ClipboardList size={28}/><p className="font-medium text-foreground">Module design pending</p><p className="text-xs">No records are stored or simulated on this screen.</p></div></td></tr></tbody></table></div>

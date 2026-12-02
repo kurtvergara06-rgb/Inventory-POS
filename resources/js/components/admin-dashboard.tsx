@@ -4,10 +4,10 @@ import KpiGrid from '@/components/kpi-grid';
 import type { KpiMetric } from '@/components/kpi-grid';
 
 const metrics: KpiMetric[] = [
-    {label:'Active users',value:12,detail:'Across sample branches',icon:Users,tone:'positive'},
-    {label:'Default roles',value:4,detail:'Business role templates',icon:ShieldCheck},
-    {label:'Active branches',value:3,detail:'Illustrative business locations',icon:Building2,tone:'positive'},
-    {label:'Pending registrations',value:2,detail:'Illustrative account requests',icon:ClipboardCheck,tone:'warning'},
+    {label:'Active users',value:12,detail:'Across sample branches',icon:Users,tone:'info',accent:true},
+    {label:'Default roles',value:4,detail:'Business role templates',icon:ShieldCheck,tone:'structure',accent:true},
+    {label:'Active branches',value:3,detail:'Illustrative business locations',icon:Building2,tone:'positive',accent:true},
+    {label:'Pending registrations',value:2,detail:'Illustrative account requests',icon:ClipboardCheck,tone:'warning',accent:true},
 ];
 const activities = [
     {title:'User account created',detail:'Administrator · Users & Permissions',time:'10:30 AM',Icon:UserPlus},
