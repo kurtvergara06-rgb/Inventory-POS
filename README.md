@@ -25,6 +25,10 @@ Current phase: **UI/UX foundation and interactive demo workflows**. The applicat
 
 Laravel 13, PHP, PostgreSQL 17, Inertia 3, React 19, TypeScript, Tailwind CSS 4, shadcn/Radix, Lucide React, Recharts, Anime.js, TanStack Table, Vite Plus, Wayfinder, Pest. Inspect dependency manifests for exact installed versions.
 
+## Demo product photos
+
+The shared ProductPhoto component reads ten generated demo photos from public/images/demo-products/SKU-001.webp through SKU-010.webp. Install the supplied product-photo asset ZIP into the project root if the files are not present. Missing photos safely fall back to an icon. Photos are illustrative, not actual stock records.
+
 ## Local development
 
 - Windows with Laravel Herd.
