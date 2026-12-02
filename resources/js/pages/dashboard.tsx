@@ -3,6 +3,8 @@ import { animate } from 'animejs';
 import { ArrowDownRight, ArrowUpRight, Boxes, CircleAlert, Package, ShoppingCart, Wallet } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useWorkspacePreview } from '@/lib/workspace-preview';
+import RoleDashboard from '@/components/role-dashboard';
 import { dashboard } from '@/routes';
 
 const metrics = [
@@ -20,7 +22,7 @@ const transactions = [
 ];
 const stock = [{name:'In stock',count:228,color:'#059669'},{name:'Low stock',count:12,color:'#f59e0b'},{name:'Out of stock',count:8,color:'#f87171'}];
 
-export default function Dashboard() {
+function BusinessDashboard() {
     const panel = useRef<HTMLDivElement>(null);
     const [period,setPeriod] = useState('current');
     useEffect(() => {
@@ -55,5 +57,9 @@ export default function Dashboard() {
             </main>
         </>
     );
+}
+export default function Dashboard() {
+    const { role } = useWorkspacePreview();
+    return role === 'Administrator' || role === 'Manager' ? <BusinessDashboard /> : <RoleDashboard role={role} />;
 }
 Dashboard.layout = { breadcrumbs: [{ title: 'Dashboard', href: dashboard() }] };

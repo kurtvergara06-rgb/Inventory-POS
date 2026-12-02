@@ -13,6 +13,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { previewIncludes, useWorkspacePreview } from '@/lib/workspace-preview';
 import type { NavItem } from '@/types';
 
 const groups: { label: string; items: NavItem[] }[] = [
@@ -27,6 +28,7 @@ const groups: { label: string; items: NavItem[] }[] = [
 
 
 export function AppSidebar() {
+    const { role } = useWorkspacePreview();
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -42,7 +44,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                {groups.map(group => <NavMain key={group.label} label={group.label} items={group.items} />)}
+                {groups.map(group => ({...group, items: group.items.filter(item => previewIncludes(role, typeof item.href === 'string' ? item.href : '/dashboard'))})).filter(group => group.items.length > 0).map(group => <NavMain key={group.label} label={group.label} items={group.items} />)}
             </SidebarContent>
 
             <SidebarFooter>
