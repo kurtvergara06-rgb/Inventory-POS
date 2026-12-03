@@ -34,13 +34,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('stock-movements/out', 'stock-movements', ['title' => 'Stock Out', 'path' => '/stock-movements/out'])->name('preview.stock-movements.out');
     Route::inertia('stock-movements/transfers', 'stock-movements', ['title' => 'Transfers', 'path' => '/stock-movements/transfers'])->name('preview.stock-movements.transfers');
     Route::inertia('stock-movements/adjustments', 'stock-movements', ['title' => 'Adjustments', 'path' => '/stock-movements/adjustments'])->name('preview.stock-movements.adjustments');
-    Route::inertia('warehouses/stock', 'module-preview', ['title' => 'Stock per Location', 'path' => '/warehouses/stock'])->name('preview.warehouses.stock');
+    Route::redirect('warehouses/stock', '/inventory')->name('preview.warehouses.stock');
     Route::inertia('sales', 'module-preview', ['title' => 'Sales Transactions', 'path' => '/sales'])->name('preview.sales');
     Route::inertia('returns', 'module-preview', ['title' => 'Returns & Refunds', 'path' => '/returns'])->name('preview.returns');
     Route::inertia('customers', 'module-preview', ['title' => 'Customers', 'path' => '/customers'])->name('preview.customers');
     Route::redirect('categories', '/products?catalog=category')->name('preview.categories');
     Route::inertia('stock-movements', 'stock-movements', ['title' => 'Stock Movements', 'path' => '/stock-movements'])->name('preview.stock-movements');
-    Route::inertia('warehouses', 'module-preview', ['title' => 'Warehouses', 'path' => '/warehouses'])->name('preview.warehouses');
+    Route::inertia('warehouses', 'warehouses', ['title' => 'Warehouses', 'path' => '/warehouses'])->name('preview.warehouses');
     Route::inertia('stock-count', 'module-preview', ['title' => 'Stock Count', 'path' => '/stock-count'])->name('preview.stock-count');
     Route::inertia('batches', 'module-preview', ['title' => 'Batch Management', 'path' => '/batches'])->name('preview.batches');
     Route::inertia('purchase-orders', 'module-preview', ['title' => 'Purchase Orders', 'path' => '/purchase-orders'])->name('preview.purchase-orders');

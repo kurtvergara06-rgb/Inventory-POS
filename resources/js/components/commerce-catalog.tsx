@@ -7,6 +7,7 @@ import ProductForm from '@/components/product-form';
 import type { Product } from '@/lib/catalog-product';
 import { stockStatus as status } from '@/lib/catalog-product';
 import ProductPhoto from '@/components/product-photo';
+import { loadWarehouses } from '@/lib/warehouse-demo';
 import KpiGrid from '@/components/kpi-grid';
 import StockTools from '@/components/stock-tools';
 import { Head } from '@inertiajs/react';
@@ -22,7 +23,7 @@ export default function CommerceCatalog({ inventory = false }: { inventory?: boo
     const [managing,setManaging]=useState<AttributeKind|null>(()=>{const value=typeof window==='undefined'?null:new URLSearchParams(window.location.search).get('catalog');return value==='category'||value==='unit'||value==='brand'?value:null;});
     const [brand,setBrand]=useState('All brands');
     const [unit,setUnit]=useState('All units');
-    const [warehouse,setWarehouse]=useState('All warehouses');
+    const [warehouse,setWarehouse]=useState(()=>{if(!inventory||typeof window==='undefined')return 'All warehouses';const value=new URLSearchParams(window.location.search).get('warehouse');return value&&[...demoCatalog.map(p=>p.warehouse),...loadWarehouses().map(w=>w.name)].includes(value)?value:'All warehouses';});
     const [batchTracking,setBatchTracking]=useState('All products');
     const [expiryTracking,setExpiryTracking]=useState('All products');
     function saveAttribute(kind:AttributeKind,name:string,previous?:string){
@@ -44,7 +45,7 @@ export default function CommerceCatalog({ inventory = false }: { inventory?: boo
     const [quantity,setQuantity] = useState('');
     const title = inventory ? 'Stock Management' : 'Products';
     const categories = attributes.category;
-    const warehouses = [...new Set(records.map(p=>p.warehouse))];
+    const warehouses = [...new Set([...records.map(p=>p.warehouse),...loadWarehouses().map(w=>w.name)])];
     const trackingMatches=(filter:string,value:boolean|undefined)=>filter==='All products'||(filter==='Tracked'?value===true:!value);
     const filtered = records.filter(p=>(p.name+' '+p.sku+' '+p.warehouse+' '+(p.barcode??'')).toLowerCase().includes(search.toLowerCase()) && (category==='All categories'||p.category===category) && (brand==='All brands'||(brand==='Unbranded'?!p.brand:p.brand===brand)) && (unit==='All units'||(p.unit||'Piece')===unit) && (availability==='All statuses'||status(p)===availability) && (!inventory||((warehouse==='All warehouses'||p.warehouse===warehouse)&&trackingMatches(batchTracking,p.batchTracking)&&trackingMatches(expiryTracking,p.expirationTracking)))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='reverse'?b.name.localeCompare(a.name):sort==='high'?(inventory?b.stock-a.stock:b.price-a.price):sort==='low'?(inventory?a.stock-b.stock:a.price-b.price):0);
     const pageSize=8;
