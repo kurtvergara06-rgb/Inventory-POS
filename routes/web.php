@@ -29,7 +29,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('pos', 'pos')->name('pos');
     Route::redirect('products/units', '/products?catalog=unit')->name('preview.products.units');
     Route::redirect('products/brands', '/products?catalog=brand')->name('preview.products.brands');
-    Route::inertia('inventory/expiration', 'module-preview', ['title' => 'Expiration', 'path' => '/inventory/expiration'])->name('preview.inventory.expiration');
+    Route::redirect('inventory/expiration', '/batches')->name('preview.inventory.expiration');
     Route::inertia('stock-movements/in', 'stock-movements', ['title' => 'Stock In', 'path' => '/stock-movements/in'])->name('preview.stock-movements.in');
     Route::inertia('stock-movements/out', 'stock-movements', ['title' => 'Stock Out', 'path' => '/stock-movements/out'])->name('preview.stock-movements.out');
     Route::inertia('stock-movements/transfers', 'stock-movements', ['title' => 'Transfers', 'path' => '/stock-movements/transfers'])->name('preview.stock-movements.transfers');
@@ -42,7 +42,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('stock-movements', 'stock-movements', ['title' => 'Stock Movements', 'path' => '/stock-movements'])->name('preview.stock-movements');
     Route::inertia('warehouses', 'warehouses', ['title' => 'Warehouses', 'path' => '/warehouses'])->name('preview.warehouses');
     Route::inertia('stock-count', 'module-preview', ['title' => 'Stock Count', 'path' => '/stock-count'])->name('preview.stock-count');
-    Route::inertia('batches', 'module-preview', ['title' => 'Batch Management', 'path' => '/batches'])->name('preview.batches');
+    Route::inertia('batches', 'batches', ['title' => 'Batches & Expiration', 'path' => '/batches'])->name('preview.batches');
     Route::inertia('purchase-orders', 'module-preview', ['title' => 'Purchase Orders', 'path' => '/purchase-orders'])->name('preview.purchase-orders');
     Route::inertia('receiving', 'module-preview', ['title' => 'Receiving', 'path' => '/receiving'])->name('preview.receiving');
     Route::inertia('suppliers', 'module-preview', ['title' => 'Suppliers', 'path' => '/suppliers'])->name('preview.suppliers');
