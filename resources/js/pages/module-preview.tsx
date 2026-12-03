@@ -2,6 +2,7 @@ import { adminSection } from '@/lib/admin-navigation';
 import { useWorkspacePreview } from '@/lib/workspace-preview';
 import KpiGrid from '@/components/kpi-grid';
 import type { KpiMetric } from '@/components/kpi-grid';
+import StockTools, { stockTools } from '@/components/stock-tools';
 import InventoryTabs from '@/components/inventory-tabs';
 import { inventorySection } from '@/lib/inventory-navigation';
 import { Head, Link } from '@inertiajs/react';
@@ -317,7 +318,8 @@ export default function ModulePreview({ title, path }: { title: string; path: st
     const {role}=useWorkspacePreview();
     const admin=role==='Administrator'?adminSection(path):undefined;
     const section=inventorySection(path)??admin;
-    const pageTitle=admin?admin.tabs.find(tab=>tab.href===path)?.label??title:section?.title??title;
+    const stockTool=stockTools.find(t=>t.href===path);
+    const pageTitle=stockTool?.label??(admin?admin.tabs.find(tab=>tab.href===path)?.label??title:section?.title??title);
     const settings=path.startsWith('/business-settings');
     const fields = columns[path] ?? ['Reference', 'Status'];
     return (
@@ -326,9 +328,9 @@ export default function ModulePreview({ title, path }: { title: string; path: st
             <main className="mx-auto w-full max-w-[1600px] space-y-4 p-4 md:p-6">
                 <header className="flex flex-wrap items-center justify-between gap-3">
                     <div><p className="mb-1 text-xs font-semibold tracking-wide text-primary uppercase">Module planning · UI preview</p><h1 className="text-2xl font-semibold tracking-tight">{pageTitle}</h1><p className="mt-1 text-sm text-muted-foreground">Proposed workspace. Detailed workflows and business logic are not implemented yet.</p></div>
-                    <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm"><ArrowLeft size={16}/>Dashboard</Link>
+                    <div className="flex flex-wrap gap-2">{stockTool&&<StockTools path={path}/>}<Link href={stockTool?"/inventory":"/dashboard"} className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm"><ArrowLeft size={16}/>{stockTool?"Stock overview":"Dashboard"}</Link></div>
                 </header>
-                {inventorySection(path) && <InventoryTabs path={path}/>}
+                {inventorySection(path) && !stockTool && <InventoryTabs path={path}/>}
                 
                 {path.startsWith('/business-settings')&&<Link href="/settings/profile" className="inline-flex rounded-md border bg-card px-3 py-2 text-sm hover:bg-accent">Personal account settings</Link>}
                 {!settings&&<KpiGrid metrics={(plannedMetrics[path] ?? ['Total records','Active records','Pending records','Exceptions']).map((label,index)=>({label,value:'—',detail:'Awaiting data integration',icon:metricIcons[index],tone:plannedTone(label),accent:true}))}/>}
