@@ -35,7 +35,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('stock-movements/transfers', 'stock-movements', ['title' => 'Transfers', 'path' => '/stock-movements/transfers'])->name('preview.stock-movements.transfers');
     Route::inertia('stock-movements/adjustments', 'stock-movements', ['title' => 'Adjustments', 'path' => '/stock-movements/adjustments'])->name('preview.stock-movements.adjustments');
     Route::redirect('warehouses/stock', '/inventory')->name('preview.warehouses.stock');
-    Route::inertia('sales', 'module-preview', ['title' => 'Sales Transactions', 'path' => '/sales'])->name('preview.sales');
+    Route::inertia('sales', 'sales')->name('preview.sales');
     Route::inertia('returns', 'module-preview', ['title' => 'Returns & Refunds', 'path' => '/returns'])->name('preview.returns');
     Route::inertia('customers', 'module-preview', ['title' => 'Customers', 'path' => '/customers'])->name('preview.customers');
     Route::redirect('categories', '/products?catalog=category')->name('preview.categories');
