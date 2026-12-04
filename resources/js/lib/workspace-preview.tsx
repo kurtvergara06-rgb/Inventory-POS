@@ -14,6 +14,8 @@ export function previewIncludes(role: PreviewRole, path: string) {
     return (role === 'Inventory Officer' ? inventoryPaths : cashierPaths).includes(path);
 }
 
+export function canManageInventory(role: PreviewRole) { return role === 'Inventory Officer'; }
+
 const Context = createContext<{ role: PreviewRole; setRole: (role: PreviewRole) => void }>({ role:'Administrator', setRole:()=>{} });
 
 export function WorkspacePreviewProvider({ children }: { children: ReactNode }) {

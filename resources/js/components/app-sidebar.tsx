@@ -24,9 +24,10 @@ const adminGroups:Group[]=adminSections.map(section=>({title:section.title==='Bu
 
 export function AppSidebar() {
     const {role}=useWorkspacePreview();
-    const {isCurrentUrl,currentUrl}=useCurrentUrl();
+    const {currentUrl}=useCurrentUrl();
     const currentSection=inventorySection(currentUrl);
-    const isActive=(href:string)=>isCurrentUrl(href)||currentSection?.href===href;
+    const activeHref=currentSection?.href??currentUrl;
+    const isActive=(href:string)=>href===activeHref;
     const {state,setOpen}=useSidebar();
     const [expanded,setExpanded]=useState<{role:string;group:string;path:string}|null>(null);
     const admin=role==='Administrator';
