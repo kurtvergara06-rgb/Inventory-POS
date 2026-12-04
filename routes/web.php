@@ -23,7 +23,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('business-settings/inventory', 'business-settings', ['title' => 'Inventory', 'path' => '/business-settings/inventory'])->name('preview.business-settings.inventory');
     Route::redirect('business-settings/notifications', '/business-settings/system')->name('preview.business-settings.notifications');
     Route::inertia('business-settings/system', 'business-settings', ['title' => 'System', 'path' => '/business-settings/system'])->name('preview.business-settings.system');
-    Route::inertia('approvals', 'module-preview', ['title' => 'Approval Requests', 'path' => '/approvals'])->name('preview.approvals');
+    Route::redirect('approvals', '/dashboard')->name('preview.approvals');
     Route::inertia('products', 'products')->name('products');
     Route::inertia('inventory', 'inventory')->name('inventory');
     Route::inertia('pos', 'pos')->name('pos');

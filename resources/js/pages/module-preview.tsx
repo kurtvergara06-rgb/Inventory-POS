@@ -21,7 +21,6 @@ const columns: Record<string, string[]> = {
     '/business-settings/tax': ["Tax rule","Rate","Scope","Status"],
     '/business-settings/payments': ["Payment method","Provider","Configuration","Status"],
     '/business-settings/receipt': ["Setting","Description","Value","Status"],
-    '/approvals': ['Reference','Request type','Requested by','Branch','Status'],
     '/products/units': ["Unit","Abbreviation","Description","Status"],
     '/products/brands': ["Brand","Description","Products","Status"],
     '/inventory/expiration': ["Batch","Product","Expiry date","Quantity","Status"],
@@ -155,7 +154,6 @@ const plannedMetrics: Record<string,string[]> = {
     '/business-settings/tax': ["Tax rules","Active rules","Exemptions","Pending configuration"],
     '/business-settings/payments': ["Payment methods","Enabled methods","Provider connections","Pending configuration"],
     '/business-settings/receipt': ["Receipt settings","Configured","Templates","Pending configuration"],
-    '/approvals': ['Total requests','Pending approval','Approved requests','Rejected requests'],
     "/sales": [
         "Total transactions",
         "Sales revenue",

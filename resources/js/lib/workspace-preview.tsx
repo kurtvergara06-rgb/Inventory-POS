@@ -9,6 +9,7 @@ const cashierPaths = ['/pos','/sales','/returns','/customers'];
 const adminPaths = ['/branches','/team','/audit-logs'];
 export function previewIncludes(role: PreviewRole, path: string) {
     if (path === '/dashboard') return true;
+    if (path === '/approvals' || path.startsWith('/approvals/')) return false;
     if (role === 'Administrator') return true;
     if (role === 'Manager') return path !== '/receiving' && !path.startsWith('/receiving/') && !adminPaths.some(base=>path===base||path.startsWith(base+'/')) && !path.startsWith('/business-settings') && path!=='/business-operations';
     return (role === 'Inventory Officer' ? inventoryPaths : cashierPaths).includes(path);
