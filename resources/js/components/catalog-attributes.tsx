@@ -1,3 +1,4 @@
+import TableRowActions from '@/components/table-row-actions';
 import { useRef, useState } from 'react';
 import { Pencil, Plus, Search, Tags, Ruler, Tag, Layers, Check, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -45,7 +46,7 @@ export function AttributeManager({kind,values,onClose,onSave}:{kind:AttributeKin
                 <div className="max-h-64 overflow-auto rounded-lg border">
                     <table className="w-full text-left text-sm">
                         <thead className="sticky top-0 bg-muted text-xs text-muted-foreground"><tr><th scope="col" className="px-4 py-3 font-medium">Name</th><th scope="col" className="px-4 py-3 text-right font-medium">Action</th></tr></thead>
-                        <tbody>{visible.map(v=><tr key={v} className={'border-t transition-colors hover:bg-muted/40 '+(previous===v?'bg-primary/5':'')}><td className="px-4 py-2.5"><div className="flex items-center gap-3"><div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><Icon size={16}/></div><span className="break-all font-medium">{v}</span></div></td><td className="px-4 py-2.5 text-right"><Button type="button" variant="outline" size="icon" aria-label={'Edit '+v} onClick={()=>{setPrevious(v);setName(v);setError('');setNotice('');nameInput.current?.focus()}}><Pencil size={15}/></Button></td></tr>)}
+                        <tbody>{visible.map(v=><tr key={v} className={'border-t transition-colors hover:bg-muted/40 '+(previous===v?'bg-primary/5':'')}><td className="px-4 py-2.5"><div className="flex items-center gap-3"><div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><Icon size={16}/></div><span className="break-all font-medium">{v}</span></div></td><td className="px-4 py-2.5 text-right"><TableRowActions actions={[{label:'Edit',icon:Pencil,description:'Edit '+v,onClick:()=>{setPrevious(v);setName(v);setError('');setNotice('');nameInput.current?.focus()}}]}/></td></tr>)}
                         {!visible.length&&<tr><td colSpan={2} className="p-6 text-center text-muted-foreground">No {plural} found.</td></tr>}</tbody>
                     </table>
                 </div>
