@@ -1,3 +1,7 @@
+import { readDemo, writeDemo } from './connected-demo';
+import { loadBaseCatalog, sellable } from './demo-catalog';
+import { balances, stockWrite } from './inventory-demo';
+import type { StockEntry } from './inventory-demo';
 import { previewData } from './module-demo-data';
 
 export type SaleLine = {sku:string;name:string;quantity:number;unitCents:number;grossCents:number;discountCents:number;netCents:number};
@@ -6,7 +10,7 @@ const key='commerce-sales-demo-v1';
 const legacy:Sale[]=previewData['/sales'].rows.map(r=>({id:String(r[0]),customer:String(r[1]),method:String(r[2]),totalCents:Math.round(Number(r[3])*100),status:r[4]==='Voided'?'Voided':'Completed',date:null,cashier:null,branch:null,pricing:null,subtotalCents:null,discountCents:null,receivedCents:null,changeCents:null,lines:null,source:'legacy'}));
 export function loadSales():Sale[]{
  if(typeof window==='undefined')return legacy;
- const raw=window.sessionStorage.getItem(key);
+ const raw=readDemo(key);
  if(raw===null)return legacy;
  const data:unknown=JSON.parse(raw);
  if(!Array.isArray(data))throw new Error('Invalid demo sales ledger.');
@@ -22,6 +26,20 @@ export function recordSale(sale:Sale){
  if(records.some(r=>r.id===sale.id))throw new Error('Sale already recorded.');
  if(sale.source!=='checkout'||sale.status!=='Completed'||!sale.lines?.length||sale.totalCents<0||!Number.isSafeInteger(sale.totalCents)||sale.lines.some(l=>!Number.isSafeInteger(l.quantity)||l.quantity<=0||!Number.isSafeInteger(l.unitCents)||l.unitCents<0||l.grossCents!==l.quantity*l.unitCents||l.discountCents<0||l.netCents!==l.grossCents-l.discountCents||l.netCents<0)||sale.lines.reduce((s,l)=>s+l.netCents,0)!==sale.totalCents)throw new Error('Invalid sale totals.');
  if(sale.method==='Cash'&&(sale.receivedCents===null||!Number.isSafeInteger(sale.receivedCents)||sale.receivedCents<sale.totalCents||sale.changeCents!==sale.receivedCents-sale.totalCents))throw new Error('Invalid cash received.');
- window.sessionStorage.setItem(key,JSON.stringify([...records,sale]));
+ const catalog=loadBaseCatalog(),events:StockEntry[]=[];
+ const requested=new Map<string,number>();
+ for(const line of sale.lines)requested.set(line.sku,(requested.get(line.sku)??0)+line.quantity);
+ for(const [sku,quantity] of requested){
+  const p=catalog.find(p=>p.sku===sku);
+  if(!p||!sellable(p))throw new Error('Product is not available for sale.');
+  let left=quantity;
+  for(const b of balances(p)){
+   const take=Math.min(left,Math.max(0,b.stock));
+   if(take>0)events.push({reference:sale.id,sku,warehouse:b.warehouse,quantity:-take,at:sale.date??new Date().toISOString(),kind:'POS sale'});
+   left-=take;
+  }
+  if(left>0)throw new Error('Insufficient stock for '+p.name+'.');
+ }
+ writeDemo({[key]:JSON.stringify([...records,sale]),...stockWrite(events)});
 }
 export const saleMoney=(cents:number|null)=>cents===null?'—':new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(cents/100);

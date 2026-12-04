@@ -1,3 +1,5 @@
+import { readDemo, writeDemo } from './connected-demo';
+import { balances } from './inventory-demo';
 import type { Product } from '@/lib/catalog-product';
 export const demoCatalog: Product[] = [
     {sku:'SKU-001',name:'Premium Arabica Coffee',category:'Beverages',price:285,stock:84,warehouse:'Main warehouse'},
@@ -13,6 +15,8 @@ export const demoCatalog: Product[] = [
 ];
 
 const catalogKey='commerce-product-catalog-demo-v1';
-export function loadCatalog():Product[]{try{const raw=sessionStorage.getItem(catalogKey);if(raw){const rows:unknown=JSON.parse(raw);if(Array.isArray(rows))return rows as Product[];}}catch{/* fixed sample fallback */}return demoCatalog;}
-export function saveCatalog(records:Product[]){sessionStorage.setItem(catalogKey,JSON.stringify(records));}
+export function loadBaseCatalog():Product[]{const raw=readDemo(catalogKey);if(raw===null)return demoCatalog;const rows:unknown=JSON.parse(raw);if(!Array.isArray(rows))throw new Error('Invalid product catalog.');return rows as Product[];}
+export function loadCatalog():Product[]{return loadBaseCatalog().map(p=>({...p,stock:balances(p).reduce((n,b)=>n+b.stock,0)}));}
+export function loadWarehouseCatalog():Product[]{return loadBaseCatalog().flatMap(p=>balances(p).map(b=>({...p,...b})));}
+export function saveCatalog(records:Product[]){const base=loadBaseCatalog();writeDemo({[catalogKey]:JSON.stringify(records.map(p=>{const old=base.find(b=>b.sku===p.sku);return {...p,stock:old?.stock??0,warehouse:old?.warehouse??p.warehouse};}))});}
 export const sellable=(p:Product)=>p.active!==false&&Number.isFinite(p.price)&&p.price>0;

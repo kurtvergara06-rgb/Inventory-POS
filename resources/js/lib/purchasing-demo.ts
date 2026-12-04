@@ -1,3 +1,6 @@
+import { readDemo, writeDemo } from './connected-demo';
+import { stockWrite } from './inventory-demo';
+import type { StockEntry } from './inventory-demo';
 import { demoCatalog, loadCatalog } from '@/lib/demo-catalog';
 export type Line={sku:string;qty:number};
 export type Request={id:string;warehouse:string;date:string;reason:string;status:'Pending approval'|'Approved'|'Returned'|'Rejected'|'Converted to PO';lines:Line[];review:string};
@@ -27,8 +30,22 @@ export const activeSuppliers=(d:Data)=>d.supplierRecords.filter(s=>s.status==='A
 export const supplierOrders=(d:Data,s:Supplier)=>d.orders.filter(o=>o.supplierId===s.id);
 const seed:Data={supplierRecords:seedSuppliers,orders:seedOrders,requests:[...seedOrders.map((o):Request=>({id:o.pr,warehouse:o.warehouse,date:o.date,reason:'Sample replenishment',status:'Converted to PO',lines:o.lines.map(l=>({sku:l.sku,qty:l.qty})),review:'Sample approved request'})),{id:'PR-005',warehouse:warehouses[0],date:'2026-12-04',reason:'Out of stock',status:'Pending approval',lines:[{sku:'SKU-006',qty:30}],review:''},{id:'PR-006',warehouse:warehouses[1],date:'2026-12-04',reason:'Low stock',status:'Approved',lines:[{sku:'SKU-004',qty:20}],review:'Sample approval'}],receipts:[{id:'RCV-001',po:'PO-001',date:'2026-11-26',reference:'DR-001',remarks:'Sample delivery',lines:[{sku:'SKU-007',delivered:120,rejected:0,batch:'',expiry:''}]},{id:'RCV-002',po:'PO-002',date:'2026-11-30',reference:'DR-002',remarks:'Sample partial delivery',lines:[{sku:'SKU-005',delivered:24,rejected:0,batch:'',expiry:''}]}]};
 const key='commerce-purchasing-demo-v1';
-export function load():Data{try{const raw=sessionStorage.getItem(key);if(raw){const d=JSON.parse(raw) as Data;if(Array.isArray(d.requests)&&Array.isArray(d.orders)&&Array.isArray(d.receipts))return normalizeSuppliers(d);}}catch{/* fallback */}return normalizeSuppliers(seed);}
-export function persist(d:Data){sessionStorage.setItem(key,JSON.stringify(d));}
+export function load():Data{try{const raw=readDemo(key);if(raw){const d=JSON.parse(raw) as Data;if(Array.isArray(d.requests)&&Array.isArray(d.orders)&&Array.isArray(d.receipts))return normalizeSuppliers(d);}}catch{/* fallback */}return normalizeSuppliers(seed);}
+export function persist(d:Data){
+ const prior=load(),events:StockEntry[]=[];
+ for(const r of d.receipts.filter(r=>!prior.receipts.some(old=>old.id===r.id))){
+  const order=prior.orders.find(o=>o.id===r.po);
+  if(!order?.approved)throw new Error('Receipt requires an authorized order.');
+  const seen=new Set<string>();
+  for(const l of r.lines){
+   if(seen.has(l.sku)||!Number.isSafeInteger(l.delivered)||!Number.isSafeInteger(l.rejected)||l.delivered<0||l.rejected<0||l.rejected>l.delivered||l.delivered>remaining(prior,order,l.sku)||!product(l.sku))throw new Error('Invalid receipt quantity.');
+   seen.add(l.sku);
+   const qty=l.delivered-l.rejected;
+   if(qty)events.push({reference:r.id,sku:l.sku,warehouse:order.warehouse,quantity:qty,at:r.date,kind:'Receiving',batch:l.batch,expiry:l.expiry});
+  }
+ }
+ writeDemo({[key]:JSON.stringify(d),...stockWrite(events)});
+}
 export function covered(d:Data,warehouse:string,sku:string,exclude?:string){return d.requests.filter(p=>p.id!==exclude&&p.warehouse===warehouse&&['Pending approval','Approved'].includes(p.status)).some(p=>p.lines.some(l=>l.sku===sku))||d.orders.some(o=>o.warehouse===warehouse&&remaining(d,o,sku)>0);}
 
 function normalizeSuppliers(d:Data):Data{
