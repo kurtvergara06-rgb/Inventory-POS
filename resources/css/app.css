@@ -146,3 +146,6 @@
 /* Keep sidebar navigation scrollable without a visible scrollbar. */
 .commerce-sidebar-scroll { scrollbar-width: none; -ms-overflow-style: none; }
 .commerce-sidebar-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Shared field-level validation, including native selects and textareas. */
+[data-validation-field][aria-invalid='true'] { border-color: var(--destructive); outline: 1px solid var(--destructive); outline-offset: -1px; }

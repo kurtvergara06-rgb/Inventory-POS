@@ -16,7 +16,7 @@ export function useFieldValidation(){
   if(first){const el=document.getElementById(fieldId(first));el?.focus();el?.scrollIntoView({block:'nearest'});}
  }
  function clear(name:string){setErrors(old=>{if(!old[name])return old;const next={...old};delete next[name];return next;});}
- function props(name:string){return {id:fieldId(name),'aria-invalid':!!errors[name],'aria-describedby':errors[name]?fieldId(name)+'-error':undefined,'data-validation-field':name,onInput:()=>clear(name)};}
+ function props(name:string){return {id:fieldId(name),'aria-invalid':!!errors[name],'aria-describedby':errors[name]?fieldId(name)+'-error':undefined,'data-validation-field':name,onInput:()=>clear(name),onInvalid:(e:InvalidEvent<Control>)=>invalid(e)};}
  function error(name:string){return <FieldError id={fieldId(name)+'-error'} message={errors[name]}/>;}
  function native(e:FormEvent<HTMLFormElement>){
   const next:Errors={};for(const node of Array.from(e.currentTarget.elements)){
