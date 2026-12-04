@@ -1,3 +1,4 @@
+import ConfirmationDialog from '@/components/confirmation-dialog';
 import { ImagePlus, X, Plus } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -19,6 +20,7 @@ function nextSku(records:Product[]) {
 }
 const money=(value:string)=>value.trim()!==''&&Number.isFinite(Number(value))&&Number(value)>=0&&Number(value)<=1000000&&/^\d+(\.\d{1,2})?$/.test(value);
 export default function ProductForm({product,records,categories,attributes,onCreateAttribute,onCancel,onSave}:Props) {
+ const [confirmDiscard,setConfirmDiscard]=useState(false);
     const [draft,setDraft]=useState({
         name:product?.name??'',sku:product?.sku??nextSku(records),barcode:product?.barcode??'',description:product?.description??'',category:product?.category??categories[0]??'',brand:product?.brand??'',unit:product?.unit??'Piece',active:product?.active??true,
         price:product?String(product.price):'',cost:product?.cost===undefined?'':String(product.cost),wholesale:product?.wholesalePrice!==undefined,wholesalePrice:product?.wholesalePrice===undefined?'':String(product.wholesalePrice),minimum:String(product?.wholesaleMinimum??10),reorder:String(product?.reorderLevel??10),supplier:product?.supplier??'',batch:product?.batchTracking??false,expiry:product?.expirationTracking??false,photo:product?.photo,
@@ -54,7 +56,7 @@ export default function ProductForm({product,records,categories,attributes,onCre
         reader.onerror=()=>{setError('Unable to read image.');setReading(false);};
         reader.readAsDataURL(file);
     }
-    return <Dialog open onOpenChange={open=>{if(!open)onCancel()}}><DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl" onInteractOutside={e=>e.preventDefault()} onEscapeKeyDown={e=>e.preventDefault()}>
+    return <Dialog open onOpenChange={v=>{if(!v)setConfirmDiscard(true)}}><DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl" onInteractOutside={e=>e.preventDefault()} onEscapeKeyDown={e=>e.preventDefault()}>
         <DialogHeader className="shrink-0 border-b px-5 py-4 pr-12"><DialogTitle>{product?'Edit product':'Add product'}</DialogTitle><DialogDescription>Demo catalog only. Changes are temporary and are not saved to the database.</DialogDescription></DialogHeader>
         <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
             <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-5">
@@ -66,7 +68,7 @@ export default function ProductForm({product,records,categories,attributes,onCre
                 <section className={section}><h3 className="text-sm font-semibold">Pricing</h3><div className="grid gap-3 sm:grid-cols-2"><label className={field}>Cost price (PHP)<Input type="number" min="0" max="1000000" step="0.01" value={draft.cost} onChange={e=>update('cost',e.target.value)} placeholder="0.00"/></label><label className={field}>Retail price (PHP) *<Input required type="number" min="0" max="1000000" step="0.01" value={draft.price} onChange={e=>update('price',e.target.value)} placeholder="0.00"/></label></div>{margin!==null&&<p className="text-xs text-muted-foreground">Estimated gross margin: <strong className="text-foreground">{margin}%</strong></p>}<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.wholesale} onChange={e=>update('wholesale',e.target.checked)}/>Enable wholesale pricing</label>{draft.wholesale&&<div className="grid gap-3 sm:grid-cols-2"><label className={field}>Wholesale price (PHP) *<Input required type="number" min="0" max="1000000" step="0.01" value={draft.wholesalePrice} onChange={e=>update('wholesalePrice',e.target.value)}/></label><label className={field}>Minimum wholesale quantity *<Input required type="number" min="1" step="1" value={draft.minimum} onChange={e=>update('minimum',e.target.value)}/></label></div>}</section>
                 <section className={section}><h3 className="text-sm font-semibold">Inventory configuration</h3><div className="grid gap-3 sm:grid-cols-2"><label className={field}>Reorder level<Input required type="number" min="0" step="1" value={draft.reorder} onChange={e=>update('reorder',e.target.value)}/></label><label className={field}>Preferred supplier<Input maxLength={100} value={draft.supplier} onChange={e=>update('supplier',e.target.value)} placeholder="Optional supplier name"/></label></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.batch} onChange={e=>{update('batch',e.target.checked);if(!e.target.checked)update('expiry',false);}}/>Enable batch tracking</label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.expiry} onChange={e=>{update('expiry',e.target.checked);if(e.target.checked)update('batch',true);}}/>Track expiration dates</label><p className="text-xs text-muted-foreground">New products start with zero stock. Record initial inventory through Stock In when implemented.</p></section>
             </div>
-            <footer className="shrink-0 space-y-2 border-t bg-background px-5 py-3">{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}<div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onCancel}>Cancel</Button><Button type="submit" disabled={reading}>{reading?'Reading image…':product?'Save preview changes':'Create preview product'}</Button></div></footer>
+            <footer className="shrink-0 space-y-2 border-t bg-background px-5 py-3">{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}<div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={()=>setConfirmDiscard(true)}>Cancel</Button><Button type="submit" disabled={reading}>{reading?'Reading image…':product?'Save preview changes':'Create preview product'}</Button></div></footer>
         </form>
-    </DialogContent></Dialog>;
+    <ConfirmationDialog open={confirmDiscard} title="Discard product changes?" description="Your unsaved form changes will be lost." onCancel={()=>setConfirmDiscard(false)} onConfirm={onCancel}/></DialogContent></Dialog>;
 }

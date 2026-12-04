@@ -1,3 +1,4 @@
+import ConfirmationDialog from '@/components/confirmation-dialog';
 import TableToolbar from '@/components/table-toolbar';
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
@@ -8,7 +9,6 @@ import { loadAccounts,activeBranchNames } from '@/lib/branch-demo';
 import AccountForm from '@/components/account-form';
 import { employeeId } from '@/lib/team-account';
 import type { Account, Status } from '@/lib/team-account';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { roles, useWorkspacePreview } from '@/lib/workspace-preview';
 import type { PreviewRole } from '@/lib/workspace-preview';
 
@@ -49,5 +49,5 @@ export default function Team({path='/team'}:{path?:string}){
  <p className="text-xs text-muted-foreground">Fictional accounts only. Changes are stored temporarily in this browser tab and do not affect registration, login, or PostgreSQL.</p>
  </main>
  {editor&&<AccountForm key={editor.id} account={editor} accounts={accounts} permissions={demo.permissions} onCancel={()=>setEditor(null)} onSave={saveAccount} onReject={editor.status==='Pending'?()=>{setReject(editor);setEditor(null)}:undefined}/>}
- <Dialog open={reject!==null} onOpenChange={open=>{if(!open)setReject(null)}}><DialogContent onInteractOutside={e=>e.preventDefault()} onEscapeKeyDown={e=>e.preventDefault()}><DialogHeader><DialogTitle>Reject registration?</DialogTitle><DialogDescription>Reject {reject?.name}'s fictional registration request.</DialogDescription></DialogHeader><div className="flex justify-end gap-2"><Button variant="outline" onClick={()=>{setEditor(reject);setReject(null)}}>Back to review</Button><Button variant="destructive" onClick={()=>{if(reject)save({...demo,accounts:accounts.map(a=>a.id===reject.id?{...a,status:'Rejected'}:a)});setReject(null);setNotice('Demo request rejected.');}}>Reject request</Button></div></DialogContent></Dialog></>;
+ <ConfirmationDialog open={reject!==null} title="Reject registration?" description={"Reject "+(reject?.name??"this applicant")+"\u0027s fictional registration request."} cancelLabel="Back to review" confirmLabel="Reject request" onCancel={()=>{setEditor(reject);setReject(null)}} onConfirm={()=>{if(reject)save({...demo,accounts:accounts.map(a=>a.id===reject.id?{...a,status:"Rejected"}:a)});setReject(null);setNotice("Demo request rejected.");}}/></>;
 }
