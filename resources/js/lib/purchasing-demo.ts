@@ -11,7 +11,7 @@ export const dateNow=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila'
 export const total=(o:Order)=>o.lines.reduce((n,l)=>n+l.qty*l.cost,0);
 export const accepted=(r:Receipt)=>r.lines.reduce((n,l)=>n+l.delivered-l.rejected,0);
 export const remaining=(d:Data,o:Order,sku:string)=>(o.lines.find(l=>l.sku===sku)?.qty??0)-d.receipts.filter(r=>r.po===o.id).flatMap(r=>r.lines).filter(l=>l.sku===sku).reduce((n,l)=>n+l.delivered-l.rejected,0);
-export const orderStatus=(d:Data,o:Order)=>!o.approved?'Pending approval':o.lines.every(l=>remaining(d,o,l.sku)===0)?'Completed':o.lines.some(l=>remaining(d,o,l.sku)<l.qty)?'Partially received':'Approved';
+export const orderStatus=(d:Data,o:Order)=>!o.approved?'Pending approval':o.lines.every(l=>remaining(d,o,l.sku)===0)?'Completed':o.lines.some(l=>remaining(d,o,l.sku)<l.qty)?'Partially received':'Awaiting delivery';
 export const openOrder=(d:Data,o:Order)=>o.approved&&o.lines.some(l=>remaining(d,o,l.sku)>0);
 export const nextId=(prefix:string,rows:{id:string}[])=>prefix+'-'+String(Math.max(0,...rows.map(r=>Number(r.id.split('-')[1])||0))+1).padStart(3,'0');
 const seedOrders:Order[]=[
