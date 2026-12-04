@@ -143,6 +143,71 @@
 }
 
 
+/* Precision Commerce: subtle native scrollbars, with accessible hover feedback. */
+:root {
+    --commerce-scroll-thumb: #c3c8cf;
+    --commerce-scroll-thumb-hover: #8b949e;
+}
+.dark {
+    --commerce-scroll-thumb: #45454c;
+    --commerce-scroll-thumb-hover: #71717a;
+}
+
+/* Firefox and other engines supporting standard scrollbar properties. */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--commerce-scroll-thumb) transparent;
+}
+*:hover {
+    scrollbar-color: var(--commerce-scroll-thumb-hover) transparent;
+}
+
+/* Chromium/Safari: exact compact size, transparent track, no arrow buttons. */
+@supports selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+    }
+    *:hover {
+        scrollbar-color: auto;
+    }
+    *::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+    }
+    *::-webkit-scrollbar-track,
+    *::-webkit-scrollbar-corner {
+        background: transparent;
+    }
+    *::-webkit-scrollbar-thumb {
+        background: var(--commerce-scroll-thumb);
+        border: 1px solid transparent;
+        background-clip: padding-box;
+        border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb:hover,
+    *::-webkit-scrollbar-thumb:active {
+        background-color: var(--commerce-scroll-thumb-hover);
+    }
+    *::-webkit-scrollbar-button {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+}
+
+/* Respect system high-contrast scrollbar settings. */
+@media (forced-colors: active) {
+    * {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+    }
+    *:hover { scrollbar-color: auto; }
+    *::-webkit-scrollbar-thumb {
+        background: ButtonText;
+    }
+}
+
 /* Keep sidebar navigation scrollable without a visible scrollbar. */
 .commerce-sidebar-scroll { scrollbar-width: none; -ms-overflow-style: none; }
 .commerce-sidebar-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
