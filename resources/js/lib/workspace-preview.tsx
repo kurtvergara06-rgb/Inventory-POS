@@ -10,7 +10,7 @@ const adminPaths = ['/branches','/team','/audit-logs'];
 export function previewIncludes(role: PreviewRole, path: string) {
     if (path === '/dashboard') return true;
     if (role === 'Administrator') return true;
-    if (role === 'Manager') return !adminPaths.some(base=>path===base||path.startsWith(base+'/')) && !path.startsWith('/business-settings') && path!=='/business-operations';
+    if (role === 'Manager') return path !== '/receiving' && !path.startsWith('/receiving/') && !adminPaths.some(base=>path===base||path.startsWith(base+'/')) && !path.startsWith('/business-settings') && path!=='/business-operations';
     return (role === 'Inventory Officer' ? inventoryPaths : cashierPaths).includes(path);
 }
 
