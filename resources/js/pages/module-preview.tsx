@@ -1,3 +1,5 @@
+import { previewData } from '@/lib/module-demo-data';
+import { DetailsStatus } from '@/components/details-dialog';
 import { adminSection } from '@/lib/admin-navigation';
 import { useWorkspacePreview } from '@/lib/workspace-preview';
 import KpiGrid from '@/components/kpi-grid';
@@ -322,21 +324,23 @@ export default function ModulePreview({ title, path }: { title: string; path: st
     const pageTitle=stockTool?.label??(admin?admin.tabs.find(tab=>tab.href===path)?.label??title:section?.title??title);
     const settings=path.startsWith('/business-settings');
     const fields = columns[path] ?? ['Reference', 'Status'];
+    const demo=previewData[path];
+    const values=demo?.metrics(demo.rows);
     return (
         <>
             <Head title={pageTitle} />
             <main className="mx-auto w-full max-w-[1600px] space-y-4 p-4 md:p-6">
                 <header className="flex flex-wrap items-center justify-between gap-3">
-                    <div><p className="mb-1 text-xs font-semibold tracking-wide text-primary uppercase">Module planning · UI preview</p><h1 className="text-2xl font-semibold tracking-tight">{pageTitle}</h1><p className="mt-1 text-sm text-muted-foreground">Proposed workspace. Detailed workflows and business logic are not implemented yet.</p></div>
+                    <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Module planning</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">{demo?'Demo data':'UI preview'}</span></div><h1 className="text-2xl font-semibold tracking-tight">{pageTitle}</h1><p className="mt-1 text-sm text-muted-foreground">{demo?'Illustrative records for layout review. Operational workflows are not connected.':'Proposed workspace. Detailed workflows and business logic are not implemented yet.'}</p></div>
                     <div className="flex flex-wrap gap-2">{stockTool&&<StockTools path={path}/>}<Link href={stockTool?"/inventory":"/dashboard"} className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm"><ArrowLeft size={16}/>{stockTool?"Stock overview":"Dashboard"}</Link></div>
                 </header>
                 {inventorySection(path) && !stockTool && <InventoryTabs path={path}/>}
                 
                 {path.startsWith('/business-settings')&&<Link href="/settings/profile" className="inline-flex rounded-md border bg-card px-3 py-2 text-sm hover:bg-accent">Personal account settings</Link>}
-                {!settings&&<KpiGrid metrics={(plannedMetrics[path] ?? ['Total records','Active records','Pending records','Exceptions']).map((label,index)=>({label,value:'—',detail:'Awaiting data integration',icon:metricIcons[index],tone:plannedTone(label),accent:true}))}/>}
+                {!settings&&<KpiGrid metrics={(plannedMetrics[path] ?? ['Total records','Active records','Pending records','Exceptions']).map((label,index)=>({label,value:values?.[index]??'—',detail:demo?(values?.[index]==='—'?'Not available in sample data':'Fixed demo records'):'Awaiting data integration',icon:metricIcons[index],tone:plannedTone(label),accent:true}))}/>}
                 <section className="overflow-hidden rounded-lg border bg-card">
                     
-                    <div className="overflow-x-auto"><table aria-label={pageTitle+' planned records'} className="w-full min-w-[520px] text-left text-sm"><thead className="bg-muted/40 text-xs text-muted-foreground"><tr>{fields.map(field=><th key={field} scope="col" className="px-4 py-3 font-medium">{field}</th>)}</tr></thead><tbody><tr><td colSpan={fields.length}><div className="flex min-h-48 flex-col items-center justify-center gap-2 text-center text-muted-foreground"><ClipboardList size={28}/><p className="font-medium text-foreground">Module design pending</p><p className="text-xs">No records are stored or simulated on this screen.</p></div></td></tr></tbody></table></div>
+                    <div className="overflow-x-auto"><table aria-label={pageTitle+' planned records'} className="w-full min-w-[520px] text-left text-sm"><thead className="bg-muted/40 text-xs text-muted-foreground"><tr>{fields.map(field=><th key={field} scope="col" className="px-4 py-3 font-medium">{field}</th>)}</tr></thead><tbody>{demo?demo.rows.map((row,i)=><tr key={i} className="border-t transition-colors hover:bg-muted/25">{row.map((cell,j)=><td key={j} className="px-4 py-3">{fields[j]==='Status'?<DetailsStatus tone={/^(Completed|Active|Approved)$/.test(String(cell))?'positive':/Pending|In progress|Partially/.test(String(cell))?'warning':/Rejected|Voided/.test(String(cell))?'danger':'neutral'}>{cell}</DetailsStatus>:typeof cell==='number'&&fields[j]==='Amount'?new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(cell):cell}</td>)}</tr>):<tr><td colSpan={fields.length}><div className="flex min-h-48 flex-col items-center justify-center gap-2 text-center text-muted-foreground"><ClipboardList size={28}/><p className="font-medium text-foreground">Module design pending</p><p className="text-xs">No records are stored or simulated on this screen.</p></div></td></tr>}</tbody></table></div>{demo&&<footer className="border-t px-4 py-3 text-xs text-muted-foreground">Showing {demo.rows.length} sample records · Read-only preview</footer>}
                 </section>
             </main>
         </>
