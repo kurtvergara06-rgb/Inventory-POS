@@ -51,10 +51,12 @@ function Checkout() {
         if(method==='Cash'&&(cash.trim()===''||!Number.isFinite(Number(cash))||Number(cash)<0||received===null||!Number.isSafeInteger(received)||received<totalCents)){setPaymentError('Enter sufficient cash received.');return;}
         completing.current=true;
         try{
-            const id='SAL-DEMO-'+crypto.randomUUID();
+            // getRandomValues is supported on local HTTP origins, unlike randomUUID.
+            const bytes=window.crypto.getRandomValues(new Uint8Array(16));
+            const id='SAL-DEMO-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
             recordSale({id,date:new Date().toISOString(),cashier:null,branch:null,customer,method,pricing,status:'Completed',source:'checkout',totalCents,subtotalCents:Math.round(subtotal*100),discountCents:Math.round(discountAmount*100),receivedCents:received,changeCents:received===null?null:received-totalCents,lines:allocateDiscount(lines.map(p=>({sku:p.sku,name:p.name,quantity:cart[p.sku],unitCents:Math.round(unitPrice(p)*100),grossCents:Math.round(unitPrice(p)*100)*cart[p.sku]})),Math.round(discountAmount*100))});
             setCart({});setCustom({});setDiscount(0);setPayment(false);setNotice('Demo sale recorded: '+id);
-        }catch{setPaymentError('Could not save demo sale. Your cart has been retained.');completing.current=false;}
+        }catch(error){console.error('Demo sale completion failed:',error);setPaymentError('Could not save demo sale. Your cart has been retained. Check browser storage or the developer console for details.');completing.current=false;}
     }
     const visible = products.filter(p=>(category==='All products'||category===p.category)&&(p.name+' '+p.sku+' '+(p.barcode??'')).toLowerCase().includes(query.trim().toLowerCase()));
     function add(p:Product) {
