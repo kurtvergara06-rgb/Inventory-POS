@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -17,9 +18,10 @@ export function DetailsStatus({children,tone='neutral'}:{children:ReactNode;tone
  return <span className={'inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs '+tones[tone]}><span className="size-1.5 rounded-full bg-current"/>{children}</span>;
 }
 export default function DetailsDialog({open,onClose,title,description,icon:Icon,children,actions}:{open:boolean;onClose:()=>void;title:string;description:string;icon:LucideIcon;children:ReactNode;actions?:ReactNode}){
- return <Dialog open={open} onOpenChange={v=>{if(!v)onClose()}}><DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden rounded-xl p-0 sm:max-w-3xl" onInteractOutside={e=>e.preventDefault()} onEscapeKeyDown={e=>e.preventDefault()}>
- <DialogHeader className="shrink-0 border-b px-5 py-4 pr-12"><div className="flex items-center gap-3 text-left"><span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon size={22}/></span><div className="min-w-0"><DialogTitle>{title}</DialogTitle><DialogDescription className="mt-1">{description}</DialogDescription></div></div></DialogHeader>
- <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">{children}</div>
+ const heading=useRef<HTMLHeadingElement>(null),body=useRef<HTMLDivElement>(null);
+ return <Dialog open={open} onOpenChange={v=>{if(!v)onClose()}}><DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden rounded-xl p-0 sm:max-w-3xl" onOpenAutoFocus={e=>{e.preventDefault();heading.current?.focus({preventScroll:true});if(body.current)body.current.scrollTop=0;}} onInteractOutside={e=>e.preventDefault()} onEscapeKeyDown={e=>e.preventDefault()}>
+ <DialogHeader className="shrink-0 border-b px-4 py-3 pr-12"><div className="flex items-center gap-3 text-left"><span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon size={22}/></span><div className="min-w-0"><DialogTitle ref={heading} tabIndex={-1} className="outline-none">{title}</DialogTitle><DialogDescription className="mt-1">{description}</DialogDescription></div></div></DialogHeader>
+ <div ref={body} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">{children}</div>
  <DialogFooter className="shrink-0 border-t bg-card px-5 py-3"><Button type="button" variant="outline" onClick={onClose}>Close</Button>{actions}</DialogFooter>
  </DialogContent></Dialog>;
 }
