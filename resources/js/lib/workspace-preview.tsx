@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 export const roles = ['Administrator', 'Manager', 'Inventory Officer', 'Cashier'] as const;
 export type PreviewRole = typeof roles[number];
 
-const inventoryPaths = ['/products','/categories','/inventory','/stock-movements','/warehouses','/stock-count','/batches','/receiving','/inventory-reports'];
+const inventoryPaths = ['/products','/categories','/inventory','/stock-movements','/warehouses','/stock-count','/batches','/purchase-requests','/receiving','/inventory-reports'];
 const cashierPaths = ['/pos','/sales','/returns','/customers'];
 const adminPaths = ['/branches','/team','/audit-logs'];
 export function previewIncludes(role: PreviewRole, path: string) {

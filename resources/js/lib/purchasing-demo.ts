@@ -1,0 +1,27 @@
+import { demoCatalog } from '@/lib/demo-catalog';
+export type Line={sku:string;qty:number};
+export type Request={id:string;warehouse:string;date:string;reason:string;status:'Pending approval'|'Approved'|'Returned'|'Rejected'|'Converted to PO';lines:Line[];review:string};
+export type Order={id:string;pr:string;supplier:string;warehouse:string;date:string;lines:(Line&{cost:number})[];approved:boolean};
+export type Receipt={id:string;po:string;date:string;reference:string;remarks:string;lines:{sku:string;delivered:number;rejected:number;batch:string;expiry:string}[]};
+export type Data={requests:Request[];orders:Order[];receipts:Receipt[]};
+export const suppliers=['Sample Beverage Supply','Sample Household Supply','Sample Snack Supply'];
+export const warehouses=[...new Set(demoCatalog.map(p=>p.warehouse))];
+export const product=(sku:string)=>demoCatalog.find(p=>p.sku===sku);
+export const dateNow=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+export const total=(o:Order)=>o.lines.reduce((n,l)=>n+l.qty*l.cost,0);
+export const accepted=(r:Receipt)=>r.lines.reduce((n,l)=>n+l.delivered-l.rejected,0);
+export const remaining=(d:Data,o:Order,sku:string)=>(o.lines.find(l=>l.sku===sku)?.qty??0)-d.receipts.filter(r=>r.po===o.id).flatMap(r=>r.lines).filter(l=>l.sku===sku).reduce((n,l)=>n+l.delivered-l.rejected,0);
+export const orderStatus=(d:Data,o:Order)=>!o.approved?'Pending approval':o.lines.every(l=>remaining(d,o,l.sku)===0)?'Completed':o.lines.some(l=>remaining(d,o,l.sku)<l.qty)?'Partially received':'Approved';
+export const openOrder=(d:Data,o:Order)=>o.approved&&o.lines.some(l=>remaining(d,o,l.sku)>0);
+export const nextId=(prefix:string,rows:{id:string}[])=>prefix+'-'+String(Math.max(0,...rows.map(r=>Number(r.id.split('-')[1])||0))+1).padStart(3,'0');
+const seedOrders:Order[]=[
+ {id:'PO-001',pr:'PR-001',supplier:suppliers[0],warehouse:warehouses[0],date:'2026-11-25',approved:true,lines:[{sku:'SKU-007',qty:120,cost:40}]},
+ {id:'PO-002',pr:'PR-002',supplier:suppliers[1],warehouse:warehouses[1],date:'2026-11-28',approved:true,lines:[{sku:'SKU-005',qty:40,cost:90}]},
+ {id:'PO-003',pr:'PR-003',supplier:suppliers[2],warehouse:warehouses[0],date:'2026-12-01',approved:true,lines:[{sku:'SKU-003',qty:30,cost:75}]},
+ {id:'PO-004',pr:'PR-004',supplier:suppliers[0],warehouse:warehouses[0],date:'2026-12-03',approved:false,lines:[{sku:'SKU-001',qty:30,cost:190}]}
+];
+const seed:Data={orders:seedOrders,requests:[...seedOrders.map((o):Request=>({id:o.pr,warehouse:o.warehouse,date:o.date,reason:'Sample replenishment',status:'Converted to PO',lines:o.lines.map(l=>({sku:l.sku,qty:l.qty})),review:'Sample approved request'})),{id:'PR-005',warehouse:warehouses[0],date:'2026-12-04',reason:'Out of stock',status:'Pending approval',lines:[{sku:'SKU-006',qty:30}],review:''},{id:'PR-006',warehouse:warehouses[1],date:'2026-12-04',reason:'Low stock',status:'Approved',lines:[{sku:'SKU-004',qty:20}],review:'Sample approval'}],receipts:[{id:'RCV-001',po:'PO-001',date:'2026-11-26',reference:'DR-001',remarks:'Sample delivery',lines:[{sku:'SKU-007',delivered:120,rejected:0,batch:'',expiry:''}]},{id:'RCV-002',po:'PO-002',date:'2026-11-30',reference:'DR-002',remarks:'Sample partial delivery',lines:[{sku:'SKU-005',delivered:24,rejected:0,batch:'',expiry:''}]}]};
+const key='commerce-purchasing-demo-v1';
+export function load():Data{try{const raw=sessionStorage.getItem(key);if(raw){const d=JSON.parse(raw) as Data;if(Array.isArray(d.requests)&&Array.isArray(d.orders)&&Array.isArray(d.receipts))return d;}}catch{/* fallback */}return seed;}
+export function persist(d:Data){sessionStorage.setItem(key,JSON.stringify(d));}
+export function covered(d:Data,warehouse:string,sku:string,exclude?:string){return d.requests.filter(p=>p.id!==exclude&&p.warehouse===warehouse&&['Pending approval','Approved'].includes(p.status)).some(p=>p.lines.some(l=>l.sku===sku))||d.orders.some(o=>o.warehouse===warehouse&&remaining(d,o,sku)>0);}

@@ -43,8 +43,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('warehouses', 'warehouses', ['title' => 'Warehouses', 'path' => '/warehouses'])->name('preview.warehouses');
     Route::inertia('stock-count', 'module-preview', ['title' => 'Stock Count', 'path' => '/stock-count'])->name('preview.stock-count');
     Route::inertia('batches', 'batches', ['title' => 'Batches & Expiration', 'path' => '/batches'])->name('preview.batches');
-    Route::inertia('purchase-orders', 'module-preview', ['title' => 'Purchase Orders', 'path' => '/purchase-orders'])->name('preview.purchase-orders');
-    Route::inertia('receiving', 'module-preview', ['title' => 'Receiving', 'path' => '/receiving'])->name('preview.receiving');
+    Route::inertia('purchase-requests', 'purchasing', ['mode' => 'requests'])->name('preview.purchase-requests');
+    Route::inertia('purchase-orders', 'purchasing', ['mode' => 'orders'])->name('preview.purchase-orders');
+    Route::inertia('receiving', 'purchasing', ['mode' => 'receiving'])->name('preview.receiving');
     Route::inertia('suppliers', 'module-preview', ['title' => 'Suppliers', 'path' => '/suppliers'])->name('preview.suppliers');
     Route::inertia('sales-reports', 'reports', ['title' => 'Sales Reports', 'path' => '/sales-reports'])->name('preview.sales-reports');
     Route::inertia('inventory-reports', 'reports', ['title' => 'Inventory Reports', 'path' => '/inventory-reports'])->name('preview.inventory-reports');
