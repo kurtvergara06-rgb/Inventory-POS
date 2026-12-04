@@ -33,7 +33,7 @@ export function AppSidebar() {
     const admin=role==='Administrator';
     const officer=role==='Inventory Officer';
     const cashier=role==='Cashier';
-    const direct:Item[]=admin?[home]:cashier?[home,pos,...sales.items.map(item=>({...item,title:item.href==='/sales'?'My Transactions':item.href==='/returns'?'Returns & Refunds':item.title}))]:officer?[home]:[home,pos];
+    const direct:Item[]=admin?[home]:cashier?[home,pos,...sales.items.map(item=>({...item,title:item.href==='/sales'?'My Transactions':item.href==='/returns'?'Returns & Refunds':item.title}))]:[home];
     const groups=(cashier?[]:officer?[inventory,purchasing,reports]:admin?adminGroups:[sales,inventory,purchasing,reports]).map(group=>({...group,items:group.items.filter(item=>previewIncludes(role,item.href))})).filter(group=>group.items.length);
     const current=groups.find(group=>group.items.some(item=>isActive(item.href)))?.title;
     const opened=expanded?.role===role&&expanded.path===currentUrl?expanded.group:current;

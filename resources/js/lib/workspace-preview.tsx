@@ -4,15 +4,18 @@ import type { ReactNode } from 'react';
 export const roles = ['Administrator', 'Manager', 'Inventory Officer', 'Cashier'] as const;
 export type PreviewRole = typeof roles[number];
 
-const inventoryPaths = ['/products','/categories','/inventory','/stock-movements','/warehouses','/stock-count','/batches','/purchase-requests','/receiving','/inventory-reports'];
-const cashierPaths = ['/pos','/sales','/returns','/customers'];
-const adminPaths = ['/branches','/team','/audit-logs'];
+const inventoryPaths = ['/products','/categories','/inventory','/stock-movements','/warehouses','/stock-count','/batches'];
+const inventoryAliases = ['/products/units','/products/brands','/stock-movements/in','/stock-movements/out','/stock-movements/transfers','/stock-movements/adjustments','/warehouses/stock','/inventory/expiration'];
+const reports = ['/sales-reports','/inventory-reports','/profit-reports'];
+const rolePaths: Record<PreviewRole, readonly string[]> = {
+    Administrator: ['/team','/team/pending','/team/roles','/team/permissions','/branches','/branches/registers','/branches/sessions','/audit-logs','/audit-logs/accounts','/audit-logs/records','/business-settings','/business-settings/business','/business-settings/pos','/business-settings/inventory','/business-settings/system','/business-settings/tax','/business-settings/payments','/business-settings/receipt','/business-settings/notifications',...reports],
+    Manager: ['/sales','/returns','/customers',...inventoryPaths,...inventoryAliases,'/purchase-requests','/purchase-orders','/suppliers',...reports],
+    'Inventory Officer': [...inventoryPaths,...inventoryAliases,'/purchase-requests','/receiving','/inventory-reports'],
+    Cashier: ['/pos','/sales','/returns','/customers'],
+};
 export function previewIncludes(role: PreviewRole, path: string) {
-    if (path === '/dashboard') return true;
-    if (path === '/approvals' || path.startsWith('/approvals/')) return false;
-    if (role === 'Administrator') return true;
-    if (role === 'Manager') return path !== '/receiving' && !path.startsWith('/receiving/') && !adminPaths.some(base=>path===base||path.startsWith(base+'/')) && !path.startsWith('/business-settings') && path!=='/business-operations';
-    return (role === 'Inventory Officer' ? inventoryPaths : cashierPaths).includes(path);
+    const pathname=path.split(/[?#]/,1)[0].replace(/\/+$/,'')||'/';
+    return pathname==='/dashboard'||rolePaths[role].includes(pathname);
 }
 
 export function canManageInventory(role: PreviewRole) { return role === 'Inventory Officer'; }

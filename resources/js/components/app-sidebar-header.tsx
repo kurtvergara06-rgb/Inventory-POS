@@ -15,6 +15,7 @@ const quickActions = [
     {label:'Receive stock',href:'/receiving',Icon:Truck},
     {label:'Stock transfers',href:'/stock-movements/transfers',permission:'/stock-movements',Icon:ArrowLeftRight},
     {label:'Stock adjustments',href:'/stock-movements/adjustments',permission:'/stock-movements',Icon:ClipboardList},
+    {label:'Purchase requests',href:'/purchase-requests',Icon:ClipboardList},
     {label:'Purchase orders',href:'/purchase-orders',Icon:ClipboardList},
     {label:'Manage users',href:'/team',Icon:Users},
     {label:'Sales transactions',href:'/sales',Icon:ClipboardList},
@@ -41,7 +42,7 @@ export function AppSidebarHeader({breadcrumbs=[]}:{breadcrumbs?:BreadcrumbItemTy
     const alerts=(role==='Administrator'?adminAlerts:sampleAlerts).filter(alert=>previewIncludes(role,alert.href));
     const unread=alerts.some(alert=>!read.includes(alert.id));
     const adminActions=[{label:'Manage users',href:'/team',Icon:Users},{label:'Manage branches',href:'/branches',Icon:Building2},{label:'Review register sessions',href:'/branches/sessions',Icon:ClipboardList},{label:'View audit logs',href:'/audit-logs',Icon:History},{label:'Business settings',href:'/business-settings',Icon:Settings}];
-    const actions=role==='Administrator'?adminActions:quickActions.filter(action=>previewIncludes(role,action.permission??action.href));
+    const actions=role==='Administrator'?adminActions:quickActions.filter(action=>previewIncludes(role,action.permission??action.href)).map(action=>({...action,label:role==='Manager'&&action.href==='/products'?'View products':role==='Manager'&&action.href==='/stock-movements/transfers'?'Review stock transfers':role==='Manager'&&action.href==='/stock-movements/adjustments'?'Review stock adjustments':role==='Cashier'&&action.href==='/sales'?'My transactions preview':action.label}));
     return <>
         <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border/50 px-3 py-2 md:px-4">
             <div className="flex min-w-0 items-center gap-2">

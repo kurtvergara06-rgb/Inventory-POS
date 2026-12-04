@@ -1,7 +1,7 @@
 import { previewData } from '@/lib/module-demo-data';
 import { DetailsStatus } from '@/components/details-dialog';
 import { adminSection } from '@/lib/admin-navigation';
-import { useWorkspacePreview } from '@/lib/workspace-preview';
+import { previewIncludes, useWorkspacePreview } from '@/lib/workspace-preview';
 import KpiGrid from '@/components/kpi-grid';
 import type { KpiMetric } from '@/components/kpi-grid';
 import StockTools, { stockTools } from '@/components/stock-tools';
@@ -316,6 +316,7 @@ const metricIcons = [BarChart3, Activity, Layers, CircleAlert];
 
 export default function ModulePreview({ title, path }: { title: string; path: string }) {
     const {role}=useWorkspacePreview();
+    if(!previewIncludes(role,path))return <main className="p-6"><Head title={title}/><p className="text-sm text-muted-foreground">This module is not available in the selected workspace preview.</p><Link href="/dashboard" className="text-primary">Dashboard</Link></main>;
     const admin=role==='Administrator'?adminSection(path):undefined;
     const section=inventorySection(path)??admin;
     const stockTool=stockTools.find(t=>t.href===path);
@@ -329,7 +330,7 @@ export default function ModulePreview({ title, path }: { title: string; path: st
             <Head title={pageTitle} />
             <main className="mx-auto w-full max-w-[1600px] space-y-4 p-4 md:p-6">
                 <header className="flex flex-wrap items-center justify-between gap-3">
-                    <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Module planning</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">{demo?'Demo data':'UI preview'}</span></div><h1 className="text-2xl font-semibold tracking-tight">{pageTitle}</h1><p className="mt-1 text-sm text-muted-foreground">{demo?'Illustrative records for layout review. Operational workflows are not connected.':'Proposed workspace. Detailed workflows and business logic are not implemented yet.'}</p></div>
+                    <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Module planning</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">{demo?'Demo data':'UI preview'}</span></div><h1 className="text-2xl font-semibold tracking-tight">{pageTitle}</h1><p className="mt-1 text-sm text-muted-foreground">{demo?(role==='Cashier'&&['/sales','/returns','/customers'].includes(path)?'Shared fictional records for layout review. Cashier-specific data and permissions are not connected.':'Illustrative records for layout review. Operational workflows are not connected.'):'Proposed workspace. Detailed workflows and business logic are not implemented yet.'}</p></div>
                     <div className="flex flex-wrap gap-2">{stockTool&&<StockTools path={path}/>}<Link href={stockTool?"/inventory":"/dashboard"} className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm"><ArrowLeft size={16}/>{stockTool?"Stock overview":"Dashboard"}</Link></div>
                 </header>
                 {inventorySection(path) && !stockTool && <InventoryTabs path={path}/>}

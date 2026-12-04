@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Barcode, CreditCard, Minus, Plus, ShoppingCart, Trash2, Wallet, X, Maximize, Minimize } from 'lucide-react';
 import { demoCatalog } from '@/lib/demo-catalog';
 import ProductPhoto from '@/components/product-photo';
+import { previewIncludes, useWorkspacePreview } from '@/lib/workspace-preview';
 import { useCashierFocus } from '@/lib/cashier-focus';
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -14,6 +15,10 @@ const currency = new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}
 const categories = ['All products', 'Beverages', 'Snacks', 'Household'];
 
 export default function Pos() {
+    const {role}=useWorkspacePreview();
+    return previewIncludes(role,'/pos')?<Checkout/>:<main className="p-6"><Head title="Point of Sale"/><p className="text-sm text-muted-foreground">Select Cashier to access checkout.</p><Link href="/dashboard" className="text-primary">Dashboard</Link></main>;
+}
+function Checkout() {
     const {focused,setFocused}=useCashierFocus();
     const scanner = useRef<HTMLInputElement>(null);
     const [query,setQuery] = useState('');

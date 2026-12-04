@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import KpiGrid from '@/components/kpi-grid';
 import type { KpiMetric } from '@/components/kpi-grid';
 import { animate } from 'animejs';
-import { ArrowUpRight, Boxes, CircleAlert, Package, ShoppingCart, Wallet } from 'lucide-react';
+import { ArrowUpRight, Boxes, ClipboardList, CircleAlert, Package, ShoppingCart, Wallet } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useWorkspacePreview } from '@/lib/workspace-preview';
@@ -40,7 +40,7 @@ function BusinessDashboard() {
             <main ref={panel} className="mx-auto w-full max-w-[1600px] space-y-4 p-4 md:p-6">
                 <header className="flex flex-wrap items-center justify-between gap-3">
                     <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Overview</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">Demo data</span></div><h1 className="text-2xl font-semibold tracking-tight">Business overview</h1><p className="mt-1 text-sm text-muted-foreground">Monitor sales, inventory and daily operations.</p></div>
-                    <Link href="/pos" className="inline-flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground">New sale <ArrowUpRight size={15}/></Link>
+                    <Link href="/sales" className="inline-flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground">Review sales <ArrowUpRight size={15}/></Link>
                 </header>
                 <KpiGrid metrics={metrics}/>
                 <section className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]">
@@ -52,7 +52,7 @@ function BusinessDashboard() {
                 </section>
                 <section className="grid gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]">
                     <article className="min-w-0 overflow-hidden rounded-lg border bg-card"><div className="border-b px-4 py-3"><h2 className="text-sm font-semibold">Recent transactions</h2><p className="mt-1 text-xs text-muted-foreground">Example records — no actual payments</p></div><div className="overflow-x-auto"><table className="w-full min-w-[520px] text-left text-xs"><thead className="bg-muted/40 text-muted-foreground"><tr>{['Reference','Customer','Time','Payment','Amount'].map(label=><th key={label} scope="col" className="px-4 py-2.5 font-medium">{label}</th>)}</tr></thead><tbody>{transactions.map(t=><tr key={t.id} className="border-t"><td className="px-4 py-3 font-medium">{t.id}</td><td className="px-4 py-3">{t.customer}</td><td className="px-4 py-3 text-muted-foreground">{t.time}</td><td className="px-4 py-3">{t.payment}</td><td className="px-4 py-3 font-medium tabular-nums">{t.amount}</td></tr>)}</tbody></table></div></article>
-                    <article className="rounded-lg border bg-card p-4"><h2 className="mb-3 text-sm font-semibold">Quick actions</h2>{[{label:'Browse products',href:'/products',Icon:Package},{label:'Review inventory',href:'/inventory',Icon:Boxes},{label:'Open checkout',href:'/pos',Icon:ShoppingCart}].map(({label,href,Icon})=><Link key={href} href={href} className="mb-2 flex items-center gap-3 rounded-md border px-3 py-2.5 text-xs font-medium hover:bg-accent"><Icon size={16} className="text-primary"/><span className="flex-1">{label}</span><ArrowUpRight size={13} className="text-muted-foreground"/></Link>)}</article>
+                    <article className="rounded-lg border bg-card p-4"><h2 className="mb-3 text-sm font-semibold">Quick actions</h2>{[{label:'Browse products',href:'/products',Icon:Package},{label:'Review inventory',href:'/inventory',Icon:Boxes},{label:'Purchase requests',href:'/purchase-requests',Icon:ClipboardList}].map(({label,href,Icon})=><Link key={href} href={href} className="mb-2 flex items-center gap-3 rounded-md border px-3 py-2.5 text-xs font-medium hover:bg-accent"><Icon size={16} className="text-primary"/><span className="flex-1">{label}</span><ArrowUpRight size={13} className="text-muted-foreground"/></Link>)}</article>
                 </section>
                 <p className="text-xs text-muted-foreground">Design preview only. All metrics and transactions shown are fictional and are not stored in the database.</p>
             </main>
