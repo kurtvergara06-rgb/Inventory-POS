@@ -1,24 +1,25 @@
 import ConfirmationDialog from '@/components/confirmation-dialog';
 import { Head, Link } from '@inertiajs/react';
 import { Barcode, CreditCard, Minus, Plus, ShoppingCart, Trash2, Wallet, X, Maximize, Minimize } from 'lucide-react';
-import { demoCatalog } from '@/lib/demo-catalog';
+import { loadCatalog, sellable } from '@/lib/demo-catalog';
 import ProductPhoto from '@/components/product-photo';
 import { previewIncludes, useWorkspacePreview } from '@/lib/workspace-preview';
 import { useCashierFocus } from '@/lib/cashier-focus';
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
-type Product = { sku: string; name: string; category: string; price: number; stock: number; warehouse: string };
-const products: Product[] = demoCatalog;
+import type { Product } from '@/lib/catalog-product';
 const currency = new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'});
 
-const categories = ['All products', 'Beverages', 'Snacks', 'Household'];
+
 
 export default function Pos() {
     const {role}=useWorkspacePreview();
     return previewIncludes(role,'/pos')?<Checkout/>:<main className="p-6"><Head title="Point of Sale"/><p className="text-sm text-muted-foreground">Select Cashier to access checkout.</p><Link href="/dashboard" className="text-primary">Dashboard</Link></main>;
 }
 function Checkout() {
+    const [products]=useState(()=>loadCatalog().filter(sellable));
+    const categories=['All products',...new Set(products.map(p=>p.category))];
     const {focused,setFocused}=useCashierFocus();
     const scanner = useRef<HTMLInputElement>(null);
     const [query,setQuery] = useState('');
@@ -35,13 +36,13 @@ function Checkout() {
     const [discount,setDiscount] = useState(0);
     const [held,setHeld] = useState<{cart:Record<string,number>; pricing:'Retail'|'Wholesale'|'Custom'; customer:string; custom:Record<string,number>; discount:number}[]>([]);
     const [heldOpen,setHeldOpen] = useState(false);
-    const unitPrice = (p:Product) => pricing==='Custom' ? (custom[p.sku] ?? p.price) : pricing==='Wholesale' && (cart[p.sku]||0)>=10 ? Math.round(p.price*90)/100 : p.price;
+    const unitPrice = (p:Product) => pricing==='Custom' ? (custom[p.sku] ?? p.price) : pricing==='Wholesale' && p.wholesalePrice!==undefined && (cart[p.sku]||0)>=(p.wholesaleMinimum??1) ? p.wholesalePrice : p.price;
     const lines = products.filter(p=>cart[p.sku]>0);
     const count = lines.reduce((sum,p)=>sum+cart[p.sku],0);
     const subtotal = lines.reduce((sum,p)=>sum+Math.round(unitPrice(p)*100)*cart[p.sku],0)/100;
     const discountAmount = Math.round(subtotal*discount)/100;
     const total = Math.max(0,Math.round((subtotal-discountAmount)*100)/100);
-    const visible = products.filter(p=>(category==='All products'||category===p.category)&&(p.name+' '+p.sku).toLowerCase().includes(query.trim().toLowerCase()));
+    const visible = products.filter(p=>(category==='All products'||category===p.category)&&(p.name+' '+p.sku+' '+(p.barcode??'')).toLowerCase().includes(query.trim().toLowerCase()));
     function add(p:Product) {
         setCart(old=>({...old,[p.sku]:Math.min((old[p.sku]||0)+1,p.stock)}));
     }
@@ -66,18 +67,18 @@ function Checkout() {
                 </header>
                 <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(320px,390px)]">
                     <section className="min-w-0 space-y-3">
-                        <form onSubmit={e=>{e.preventDefault();const p=products.find(item=>item.sku.toLowerCase()===query.trim().toLowerCase());if(p&&p.stock>(cart[p.sku]||0)){add(p);setQuery('');setNotice(p.name+' added to preview cart');}else{setNotice('No available matching demo SKU.');}}} className="flex items-center gap-3 rounded-lg border bg-card p-3 focus-within:ring-2 focus-within:ring-ring"><Barcode size={22} className="text-primary"/><input ref={scanner} value={query} onChange={e=>{setQuery(e.target.value);setNotice('')}} aria-label="Search product or enter sample SKU" placeholder="Search products or enter SKU..." className="min-w-0 flex-1 bg-transparent text-sm outline-none"/>{query&&<button type="button" aria-label="Clear search" onClick={()=>setQuery('')}><X size={16}/></button>}<kbd className="rounded border px-2 py-1 text-xs text-muted-foreground">F2</kbd></form>
+                        <form onSubmit={e=>{e.preventDefault();const p=products.find(item=>item.sku.toLowerCase()===query.trim().toLowerCase()||item.barcode===query.trim());if(p&&p.stock>(cart[p.sku]||0)){add(p);setQuery('');setNotice(p.name+' added to preview cart');}else{setNotice('No available matching demo SKU.');}}} className="flex items-center gap-3 rounded-lg border bg-card p-3 focus-within:ring-2 focus-within:ring-ring"><Barcode size={22} className="text-primary"/><input ref={scanner} value={query} onChange={e=>{setQuery(e.target.value);setNotice('')}} aria-label="Search product or enter sample SKU" placeholder="Search products or enter SKU..." className="min-w-0 flex-1 bg-transparent text-sm outline-none"/>{query&&<button type="button" aria-label="Clear search" onClick={()=>setQuery('')}><X size={16}/></button>}<kbd className="rounded border px-2 py-1 text-xs text-muted-foreground">F2</kbd></form>
                         <div className="flex flex-wrap gap-2">{categories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>setCategory(c)} className={'rounded-md border px-3 py-2 text-xs font-medium '+(category===c?'border-primary bg-primary/10 text-primary':'bg-card text-muted-foreground hover:text-foreground')}>{c}</button>)}</div>
                         <div className="flex items-center justify-between text-xs text-muted-foreground"><span>{visible.length} products</span><span>Sample SKU: SKU-001</span></div>
                         <p role="status" className="text-xs text-primary">{notice}</p>
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4">
-                            {visible.map(p=>{const available=p.stock-(cart[p.sku]||0);return <button key={p.sku} disabled={available<=0} onClick={()=>add(p)} className="group flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-3 text-left transition-colors hover:border-primary disabled:opacity-50"><div className="relative"><ProductPhoto sku={p.sku} name={p.name} className="h-28 w-full sm:h-32"/><span className="absolute right-2 top-2 rounded bg-background/90 px-1.5 py-0.5 text-[10px] font-medium text-foreground">{available} left</span></div><div className="flex-1"><p className="text-[10px] text-muted-foreground">{p.sku}</p><p className="mt-1 text-sm font-medium">{p.name}</p></div><div className="flex items-center justify-between gap-2"><span className="font-semibold tabular-nums">{currency.format(pricing==='Wholesale'?Math.round(p.price*90)/100:p.price)}</span>{pricing==='Wholesale'&&<span className="text-[10px] text-muted-foreground">10+ units</span>}<span className="rounded-md bg-primary/10 p-1.5 text-primary"><Plus size={16}/></span></div></button>})}
+                            {visible.map(p=>{const available=p.stock-(cart[p.sku]||0);return <button key={p.sku} disabled={available<=0} onClick={()=>add(p)} className="group flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-3 text-left transition-colors hover:border-primary disabled:opacity-50"><div className="relative"><ProductPhoto sku={p.sku} name={p.name} className="h-28 w-full sm:h-32"/><span className="absolute right-2 top-2 rounded bg-background/90 px-1.5 py-0.5 text-[10px] font-medium text-foreground">{available} left</span></div><div className="flex-1"><p className="text-[10px] text-muted-foreground">{p.sku}</p><p className="mt-1 text-sm font-medium">{p.name}</p></div><div className="flex items-center justify-between gap-2"><span className="font-semibold tabular-nums">{currency.format(pricing==='Wholesale'?(p.wholesalePrice??p.price):p.price)}</span>{pricing==='Wholesale'&&p.wholesalePrice!==undefined&&<span className="text-[10px] text-muted-foreground">{p.wholesaleMinimum??1}+ units</span>}<span className="rounded-md bg-primary/10 p-1.5 text-primary"><Plus size={16}/></span></div></button>})}
                             {!visible.length&&<div className="col-span-full rounded-lg border bg-card py-16 text-center text-sm text-muted-foreground">No matching products.</div>}
                         </div>
                     </section>
                     <aside className="flex min-h-[500px] flex-col rounded-lg border bg-card xl:sticky xl:top-4">
                         <div className="flex items-center justify-between border-b p-4"><div><h2 className="font-semibold">Current sale</h2><p className="mt-1 text-xs text-muted-foreground">{customer} · {count} items</p></div><button disabled={!count} aria-label="Clear cart" onClick={()=>setClear(true)} className="rounded-md border p-2 text-muted-foreground hover:text-destructive disabled:opacity-30"><Trash2 size={16}/></button></div>
-                        <div className="space-y-2 border-b p-3"><label className="grid gap-1 text-xs text-muted-foreground">Customer<select value={customer} onChange={e=>setCustomer(e.target.value)} className="h-9 rounded-md border bg-background px-2 text-sm text-foreground">{['Walk-in customer','Sample retail customer','Sample wholesale account'].map(c=><option key={c}>{c}</option>)}</select></label><div className="grid grid-cols-3 gap-1">{(['Retail','Wholesale','Custom'] as const).map(mode=><button key={mode} aria-pressed={pricing===mode} onClick={()=>setPricing(mode)} className={'rounded-md border py-2 text-xs '+(pricing===mode?'border-primary bg-primary/10 text-primary':'text-muted-foreground')}>{mode}</button>)}</div>{pricing==='Wholesale'&&<p className="text-xs text-muted-foreground">Demo rate: 10% off each product with 10+ units.</p>}{pricing==='Custom'&&<p className="text-xs text-muted-foreground">Edit individual unit prices below.</p>}</div>
+                        <div className="space-y-2 border-b p-3"><label className="grid gap-1 text-xs text-muted-foreground">Customer<select value={customer} onChange={e=>setCustomer(e.target.value)} className="h-9 rounded-md border bg-background px-2 text-sm text-foreground">{['Walk-in customer','Sample retail customer','Sample wholesale account'].map(c=><option key={c}>{c}</option>)}</select></label><div className="grid grid-cols-3 gap-1">{(['Retail','Wholesale','Custom'] as const).map(mode=><button key={mode} aria-pressed={pricing===mode} onClick={()=>setPricing(mode)} className={'rounded-md border py-2 text-xs '+(pricing===mode?'border-primary bg-primary/10 text-primary':'text-muted-foreground')}>{mode}</button>)}</div>{pricing==='Wholesale'&&<p className="text-xs text-muted-foreground">Manager-configured wholesale prices apply when the product minimum is met.</p>}{pricing==='Custom'&&<p className="text-xs text-muted-foreground">Edit individual unit prices below.</p>}</div>
                         <div className="max-h-[330px] min-h-32 flex-1 overflow-y-auto px-4">
                             {!count&&<div className="flex min-h-32 flex-col items-center justify-center gap-2 text-center text-muted-foreground"><ShoppingCart size={30}/><p className="text-sm font-medium">Your cart is empty</p><p className="text-xs">Select a product to get started.</p></div>}
                             {lines.map(p=><div key={p.sku} className="space-y-2 border-b py-3"><div className="flex justify-between gap-2"><span className="text-sm font-medium">{p.name}</span><span className="whitespace-nowrap text-sm font-semibold tabular-nums">{currency.format(unitPrice(p)*cart[p.sku])}</span></div><div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">{currency.format(unitPrice(p))} each</span><div className="flex items-center gap-2"><button aria-label={'Decrease '+p.name} onClick={()=>decrease(p)} className="grid size-8 place-items-center rounded border hover:bg-accent"><Minus size={14}/></button><input aria-label={'Quantity '+p.name} type="number" min="1" max={p.stock} value={cart[p.sku]} onChange={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=p.stock)setCart(old=>({...old,[p.sku]:n}))}} className="h-8 w-14 rounded border bg-background text-center text-sm tabular-nums"/><button aria-label={'Increase '+p.name} disabled={cart[p.sku]>=p.stock} onClick={()=>add(p)} className="grid size-8 place-items-center rounded border hover:bg-accent disabled:opacity-30"><Plus size={14}/></button><button aria-label={'Remove '+p.name} onClick={()=>setCart(old=>({...old,[p.sku]:0}))} className="grid size-8 place-items-center rounded text-muted-foreground hover:text-destructive"><X size={15}/></button></div></div>{pricing==='Custom'&&<label className="flex items-center justify-between gap-2 text-xs text-muted-foreground">Custom unit price<input aria-label={'Custom price '+p.name} type="number" min="0" max="1000000" step="0.01" value={unitPrice(p)} onChange={e=>{const n=Number(e.target.value);if(Number.isFinite(n)&&n>=0&&n<=1000000)setCustom(old=>({...old,[p.sku]:Math.round(n*100)/100}))}} className="h-8 w-28 rounded border bg-background px-2 text-right text-foreground"/></label>}</div>)}

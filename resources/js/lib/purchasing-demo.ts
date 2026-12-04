@@ -1,4 +1,4 @@
-import { demoCatalog } from '@/lib/demo-catalog';
+import { demoCatalog, loadCatalog } from '@/lib/demo-catalog';
 export type Line={sku:string;qty:number};
 export type Request={id:string;warehouse:string;date:string;reason:string;status:'Pending approval'|'Approved'|'Returned'|'Rejected'|'Converted to PO';lines:Line[];review:string};
 export type Order={id:string;pr:string;supplier:string;supplierId?:string;warehouse:string;date:string;lines:(Line&{cost:number})[];approved:boolean};
@@ -7,7 +7,7 @@ export type Supplier={id:string;code:string;name:string;tin:string;address:strin
 export type Data={requests:Request[];orders:Order[];receipts:Receipt[];supplierRecords:Supplier[]};
 export const suppliers=['Sample Beverage Supply','Sample Household Supply','Sample Snack Supply'];
 export const warehouses=[...new Set(demoCatalog.map(p=>p.warehouse))];
-export const product=(sku:string)=>demoCatalog.find(p=>p.sku===sku);
+export const product=(sku:string)=>loadCatalog().find(p=>p.sku===sku);
 export const dateNow=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export const total=(o:Order)=>o.lines.reduce((n,l)=>n+l.qty*l.cost,0);
 export const accepted=(r:Receipt)=>r.lines.reduce((n,l)=>n+l.delivered-l.rejected,0);
