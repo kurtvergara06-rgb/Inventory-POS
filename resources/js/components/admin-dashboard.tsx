@@ -1,14 +1,9 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowUpRight, Building2, ClipboardCheck, History, Settings, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import KpiGrid from '@/components/kpi-grid';
+import {loadAccounts,loadBranches} from '@/lib/branch-demo';
 import type { KpiMetric } from '@/components/kpi-grid';
 
-const metrics: KpiMetric[] = [
-    {label:'Active users',value:12,detail:'Across sample branches',icon:Users,tone:'info',accent:true},
-    {label:'Default roles',value:4,detail:'Business role templates',icon:ShieldCheck,tone:'structure',accent:true},
-    {label:'Active branches',value:3,detail:'Illustrative business locations',icon:Building2,tone:'positive',accent:true},
-    {label:'Pending registrations',value:2,detail:'Illustrative account requests',icon:ClipboardCheck,tone:'warning',accent:true},
-];
 const activities = [
     {title:'User account created',detail:'Administrator · Users & Permissions',time:'10:30 AM',Icon:UserPlus},
     {title:'Role permissions updated',detail:'Administrator · Access Control',time:'9:45 AM',Icon:ShieldCheck},
@@ -22,6 +17,8 @@ const actions=[
 ];
 
 export default function AdminDashboard() {
+    const accounts=loadAccounts(),branches=loadBranches().branches;
+    const metrics:KpiMetric[]=[{label:'Active users',value:accounts.filter(a=>a.status==='Active').length,detail:'Demo team accounts',icon:Users,tone:'info'},{label:'Default roles',value:4,detail:'Business role templates',icon:ShieldCheck,tone:'structure'},{label:'Active branches',value:branches.filter(b=>b.status==='Active').length,detail:'Configured demo locations',icon:Building2,tone:'positive'},{label:'Pending registrations',value:accounts.filter(a=>a.status==='Pending').length,detail:'Demo account requests',icon:ClipboardCheck,tone:'warning'}];
     return <>
         <Head title="Administration overview"/>
         <main className="mx-auto w-full max-w-[1600px] space-y-4 p-4 md:p-6">
