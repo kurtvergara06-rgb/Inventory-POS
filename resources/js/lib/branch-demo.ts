@@ -1,8 +1,9 @@
+import { readDemo, writeDemo } from './connected-demo';
 import type { Account } from '@/lib/team-account';
 export type Branch={id:number;code:string;name:string;address:string;phone:string;email:string;managerId:number|null;status:'Active'|'Inactive';opening:string;closing:string;main:boolean};
 export type Register={id:number;code:string;name:string;branchId:number;cashierId:number|null;status:'Active'|'Inactive';description?:string;allowCashMovements?:boolean};
-export type CashMovement={kind:'Cash in'|'Cash out'|'Sample cash sale';amount:number;reason:string;at:string};
-export type RegisterSession={id:number;registerId:number;cashierId:number;cashierName:string;openedAt:string;opening:number;openingRemarks?:string;closingRemarks?:string;reviewRemarks?:string;movements:CashMovement[];closedAt?:string;counted?:number;reviewedAt?:string};
+export type CashMovement={kind:'Cash in'|'Cash out'|'Sample cash sale'|'POS cash sale';amount:number;reason:string;at:string};
+export type RegisterSession={id:number;branchId?:number;branchName?:string;registerCode?:string;registerId:number;cashierId:number;cashierName:string;openedAt:string;opening:number;openingRemarks?:string;closingRemarks?:string;reviewRemarks?:string;movements:CashMovement[];closedAt?:string;counted?:number;reviewedAt?:string};
 export type BranchDemo={branches:Branch[];registers:Register[];sessions:RegisterSession[]};
 export const expectedCash=(s:RegisterSession)=>s.opening+s.movements.reduce((total,m)=>total+(m.kind==='Cash out'?-m.amount:m.amount),0);
 export const openSession=(data:BranchDemo,id:number)=>data.sessions.find(s=>s.registerId===id&&!s.closedAt);
@@ -37,12 +38,21 @@ function sampleSessions(data:BranchDemo,accounts:Account[]):RegisterSession[]{
 }
 const key='commerce-branches-demo-v1';
 export function loadAccounts():Account[]{try{const raw=sessionStorage.getItem('commerce-team-demo-v1');if(raw){const data=JSON.parse(raw);if(Array.isArray(data.accounts))return data.accounts;}}catch{/* demo fallback */}return initial;}
-export function loadBranches():BranchDemo{try{const raw=sessionStorage.getItem(key);if(raw){const data=JSON.parse(raw);if(Array.isArray(data.branches)&&Array.isArray(data.registers))return {...data,sessions:Array.isArray(data.sessions)?data.sessions:[]};}}catch{/* demo fallback */}
+export function loadBranches():BranchDemo{const raw=readDemo(key);if(raw!==null){const data=JSON.parse(raw);if(!Array.isArray(data.branches)||!Array.isArray(data.registers))throw new Error('Invalid demo branch storage.');return {...data,sessions:Array.isArray(data.sessions)?data.sessions:[]};}
 const data:BranchDemo={sessions:[],branches:[
 {id:1,code:'BR-001',name:'Main branch',address:'Sample city center',phone:'',email:'',managerId:2,status:'Active',opening:'08:00',closing:'20:00',main:true},
 {id:2,code:'BR-002',name:'North branch',address:'Sample north district',phone:'',email:'',managerId:null,status:'Active',opening:'08:00',closing:'20:00',main:false},
 {id:3,code:'BR-003',name:'South branch',address:'Sample south district',phone:'',email:'',managerId:null,status:'Inactive',opening:'08:00',closing:'20:00',main:false}
 ],registers:[{id:1,code:'REG-001',name:'Checkout 01',branchId:1,cashierId:4,status:'Active'},{id:2,code:'REG-002',name:'Checkout 02',branchId:1,cashierId:null,status:'Active'},{id:3,code:'REG-003',name:'Checkout 01',branchId:2,cashierId:null,status:'Active'}]};
 return {...data,sessions:sampleSessions(data,loadAccounts())};}
-export function saveBranches(data:BranchDemo){sessionStorage.setItem(key,JSON.stringify(data));}
+export function branchWrite(data:BranchDemo){return {[key]:JSON.stringify(data)};}
+export function saveBranches(data:BranchDemo){writeDemo(branchWrite(data));}
+export function checkoutShift(data:BranchDemo,id:number,cashierId:number){
+ const session=data.sessions.find(s=>s.id===id&&s.cashierId===cashierId&&!s.closedAt);
+ const register=data.registers.find(r=>r.id===session?.registerId&&r.status==='Active');
+ const branch=data.branches.find(b=>b.id===register?.branchId&&b.status==='Active');
+ const cashier=loadAccounts().find(a=>a.id===cashierId&&a.role==='Cashier'&&a.status==='Active'&&a.branch===branch?.name);
+ if(!session||!register||!branch||!cashier||data.sessions.filter(s=>!s.closedAt&&(s.cashierId===cashierId||s.registerId===register.id)).length!==1)throw new Error('An eligible open register shift is required.');
+ return {session,register,branch,cashier};
+}
 export function activeBranchNames(){return loadBranches().branches.filter(b=>b.status==='Active').map(b=>b.name);}

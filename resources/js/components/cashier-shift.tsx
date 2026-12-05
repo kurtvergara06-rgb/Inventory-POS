@@ -1,0 +1,48 @@
+import { useState } from 'react';
+import { Monitor, Wallet } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { loadAccounts, loadBranches, saveBranches, checkoutShift, expectedCash } from '@/lib/branch-demo';
+import { cashTenderCents, saleMoney } from '@/lib/sales-demo';
+
+export type ShiftSelection={sessionId:number;cashierId:number};
+export default function CashierShift({selection,onChange,busy}:{selection:ShiftSelection|null;onChange:(value:ShiftSelection|null)=>void;busy:boolean}){
+ const [data,setData]=useState(loadBranches);
+ const [cashier,setCashier]=useState(''),[register,setRegister]=useState(''),[amount,setAmount]=useState(''),[remarks,setRemarks]=useState(''),[error,setError]=useState(''),[closing,setClosing]=useState(false);
+ const accounts=loadAccounts().filter(a=>a.role==='Cashier'&&a.status==='Active');
+ const user=accounts.find(a=>a.id===Number(cashier));
+ const existing=data.sessions.find(s=>s.cashierId===user?.id&&!s.closedAt);
+ const available=data.registers.filter(r=>r.status==='Active'&&data.branches.some(b=>b.id===r.branchId&&b.status==='Active'&&b.name===user?.branch)&&!data.sessions.some(s=>s.registerId===r.id&&!s.closedAt));
+ const active=selection?data.sessions.find(s=>s.id===selection.sessionId&&!s.closedAt):undefined;
+ function start(){
+  try{
+   const latest=loadBranches(),account=loadAccounts().find(a=>a.id===Number(cashier)&&a.role==='Cashier'&&a.status==='Active');
+   if(!account)throw new Error('Select an active demo cashier.');
+   const current=latest.sessions.find(s=>s.cashierId===account.id&&!s.closedAt);
+   if(current){checkoutShift(latest,current.id,account.id);saveBranches(latest);setData(latest);onChange({sessionId:current.id,cashierId:account.id});setError('');return;}
+   const terminal=latest.registers.find(r=>r.id===Number(register)&&r.status==='Active');
+   const branch=latest.branches.find(b=>b.id===terminal?.branchId&&b.status==='Active'&&b.name===account.branch);
+   const opening=cashTenderCents(amount);
+   if(!terminal||!branch||latest.sessions.some(s=>s.registerId===terminal.id&&!s.closedAt)||opening===null)throw new Error('Choose an available register and enter valid opening cash.');
+   const session={id:Math.max(0,...latest.sessions.map(s=>s.id))+1,registerId:terminal.id,registerCode:terminal.code,branchId:branch.id,branchName:branch.name,cashierId:account.id,cashierName:account.name,openedAt:new Date().toISOString(),opening,openingRemarks:remarks.trim(),movements:[]};
+   const next={...latest,sessions:[...latest.sessions,session]};saveBranches(next);setData(next);onChange({sessionId:session.id,cashierId:account.id});setError('');
+  }catch(e){setError(e instanceof Error?e.message:'Unable to open shift.');}
+ }
+ function close(){
+  try{
+   if(!selection||busy)throw new Error('Clear or complete all current and held transactions first.');
+   const latest=loadBranches(),{session}=checkoutShift(latest,selection.sessionId,selection.cashierId),counted=cashTenderCents(amount);
+   if(counted===null)throw new Error('Enter valid counted cash.');
+   if(counted!==expectedCash(session)&&!remarks.trim())throw new Error('Enter remarks explaining the discrepancy.');
+   const next={...latest,sessions:latest.sessions.map(s=>s.id===session.id?{...s,closedAt:new Date().toISOString(),counted,closingRemarks:remarks.trim()}:s)};
+   saveBranches(next);setData(next);setClosing(false);onChange(null);setCashier('');setRegister('');setAmount('');setRemarks('');setError('');
+  }catch(e){setError(e instanceof Error?e.message:'Unable to close shift.');}
+ }
+ const control='h-10 w-full rounded-md border bg-background px-3 text-sm';
+ return <section className="rounded-lg border bg-card p-4 space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><Monitor className="text-primary" size={22}/><div><h2 className="font-semibold">{active?'Register shift open':'Open or resume register shift'}</h2><p className="text-xs text-muted-foreground">{active?active.cashierName+' · '+(data.registers.find(r=>r.id===active.registerId)?.code??'Register'):'Select a fictional cashier identity for this browser demo.'}</p></div></div>{active&&<Button variant="outline" disabled={busy} onClick={()=>{try{setData(loadBranches());setAmount('');setRemarks('');setError('');setClosing(true);}catch(e){setError(String(e));}}}>Close shift</Button>}</div>
+ {!active&&<div className="grid gap-3 md:grid-cols-3"><label className="grid gap-1 text-sm">Demo cashier<select className={control} value={cashier} onChange={e=>{setCashier(e.target.value);setRegister('');setError('');}}><option value="">Select cashier</option>{accounts.map(a=><option key={a.id} value={a.id}>{a.name} · {a.branch}</option>)}</select></label>{!existing&&<><label className="grid gap-1 text-sm">Register<select className={control} value={register} onChange={e=>setRegister(e.target.value)}><option value="">Select register</option>{available.map(r=><option key={r.id} value={r.id}>{r.code} · {r.name}</option>)}</select></label><label className="grid gap-1 text-sm">Opening cash (PHP)<input className={control} inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="0.00"/></label><label className="grid gap-1 text-sm md:col-span-2">Opening remarks<input className={control} maxLength={120} value={remarks} onChange={e=>setRemarks(e.target.value)}/></label></>}<div className="flex items-end"><Button disabled={!user||(!existing&&!available.length)} onClick={start}>{existing?'Resume existing shift':'Open shift'}</Button></div></div>}
+ {error&&!closing&&<p role="alert" className="text-sm text-destructive">{error}</p>}
+ {busy&&active&&<p className="text-xs text-muted-foreground">Complete or clear current and held transactions before closing.</p>}
+ <Dialog open={closing} onOpenChange={setClosing}><DialogContent onInteractOutside={e=>e.preventDefault()} onEscapeKeyDown={e=>e.preventDefault()}><DialogHeader><DialogTitle className="flex items-center gap-2"><Wallet size={18}/>Close register shift</DialogTitle><DialogDescription>Count physical cash. Card and wallet payments do not increase the drawer balance.</DialogDescription></DialogHeader>{active&&<div className="space-y-3"><div className="rounded-md border p-3"><p className="text-xs text-muted-foreground">Expected cash</p><p className="text-xl font-semibold">{saleMoney(expectedCash(active))}</p></div><label className="grid gap-1 text-sm">Actual counted cash (PHP)<input className={control} inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)}/></label>{cashTenderCents(amount)!==null&&<p className="text-sm">Variance: {saleMoney((cashTenderCents(amount)??0)-expectedCash(active))}</p>}<label className="grid gap-1 text-sm">Closing remarks<textarea className="rounded-md border bg-background p-2" maxLength={120} value={remarks} onChange={e=>setRemarks(e.target.value)}/></label></div>}{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}<div className="flex justify-end gap-2"><Button variant="outline" onClick={()=>setClosing(false)}>Cancel</Button><Button onClick={close}>Confirm close shift</Button></div></DialogContent></Dialog>
+ </section>;
+}

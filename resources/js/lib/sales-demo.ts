@@ -1,3 +1,4 @@
+import { branchWrite, checkoutShift, loadBranches } from './branch-demo';
 import { readDemo, writeDemo } from './connected-demo';
 import { loadBaseCatalog, sellable } from './demo-catalog';
 import { balances, stockWrite } from './inventory-demo';
@@ -5,7 +6,7 @@ import type { StockEntry } from './inventory-demo';
 import { previewData } from './module-demo-data';
 
 export type SaleLine = {sku:string;name:string;quantity:number;unitCents:number;grossCents:number;discountCents:number;netCents:number};
-export type Sale = {id:string;date:string|null;cashier:string|null;branch:string|null;customer:string;method:string;pricing:string|null;status:'Completed'|'Voided';totalCents:number;subtotalCents:number|null;discountCents:number|null;receivedCents:number|null;changeCents:number|null;lines:SaleLine[]|null;source:'legacy'|'checkout';paymentReference?:string;paymentVerifiedAt?:string};
+export type Sale = {id:string;sessionId?:number;cashierId?:number;registerId?:number;registerCode?:string;branchId?:number;date:string|null;cashier:string|null;branch:string|null;customer:string;method:string;pricing:string|null;status:'Completed'|'Voided';totalCents:number;subtotalCents:number|null;discountCents:number|null;receivedCents:number|null;changeCents:number|null;lines:SaleLine[]|null;source:'legacy'|'checkout';paymentReference?:string;paymentVerifiedAt?:string};
 const key='commerce-sales-demo-v1';
 const legacy:Sale[]=previewData['/sales'].rows.map(r=>({id:String(r[0]),customer:String(r[1]),method:String(r[2]),totalCents:Math.round(Number(r[3])*100),status:r[4]==='Voided'?'Voided':'Completed',date:null,cashier:null,branch:null,pricing:null,subtotalCents:null,discountCents:null,receivedCents:null,changeCents:null,lines:null,source:'legacy'}));
 export function loadSales():Sale[]{
@@ -49,6 +50,11 @@ export function recordSale(sale:Sale){
   const issue=paymentReferenceError(sale.method,reference,true,records);
   if(issue)throw new Error(issue);
  }
+ if(sale.sessionId===undefined||sale.cashierId===undefined)throw new Error('Open a register shift before checkout.');
+ const branchData=loadBranches();
+ const shift=checkoutShift(branchData,sale.sessionId,sale.cashierId);
+ if(sale.registerId!==shift.register.id||sale.branchId!==shift.branch.id||sale.registerCode!==shift.register.code||sale.cashier!==shift.cashier.name||sale.branch!==shift.branch.name)throw new Error('Register shift attribution changed.');
+ const nextSession={...shift.session,branchId:shift.branch.id,branchName:shift.branch.name,registerCode:shift.register.code,movements:sale.method==='Cash'&&sale.totalCents>0?[...shift.session.movements,{kind:'POS cash sale' as const,amount:sale.totalCents,reason:sale.id,at:sale.date??new Date().toISOString()}]:shift.session.movements};
  const catalog=loadBaseCatalog(),events:StockEntry[]=[];
  const requested=new Map<string,number>();
  for(const line of sale.lines)requested.set(line.sku,(requested.get(line.sku)??0)+line.quantity);
@@ -63,6 +69,6 @@ export function recordSale(sale:Sale){
   }
   if(left>0)throw new Error('Insufficient stock for '+p.name+'.');
  }
- writeDemo({[key]:JSON.stringify([...records,sale]),...stockWrite(events)});
+ writeDemo({[key]:JSON.stringify([...records,sale]),...stockWrite(events),...branchWrite({...branchData,sessions:branchData.sessions.map(s=>s.id===nextSession.id?nextSession:s)})});
 }
 export const saleMoney=(cents:number|null)=>cents===null?'—':new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(cents/100);
