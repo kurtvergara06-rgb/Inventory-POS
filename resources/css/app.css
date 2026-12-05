@@ -62,6 +62,10 @@
 }
 
 :root {
+    --commerce-scroll-thumb: #c3c8cf;
+    --commerce-scroll-thumb-hover: #8b949e;
+    --commerce-skeleton-base: #e3e7eb;
+    --commerce-skeleton-highlight: rgb(255 255 255 / 0.85);
     --background: #f8fafc;
     --foreground: #18181b;
     --card: oklch(1 0 0);
@@ -98,6 +102,10 @@
 }
 
 .dark {
+    --commerce-scroll-thumb: #45454c;
+    --commerce-scroll-thumb-hover: #71717a;
+    --commerce-skeleton-base: #29292f;
+    --commerce-skeleton-highlight: rgb(255 255 255 / 0.20);
     --background: #101012;
     --foreground: #fafafa;
     --card: #18181b;
@@ -144,14 +152,6 @@
 
 
 /* Precision Commerce: subtle native scrollbars, with accessible hover feedback. */
-:root {
-    --commerce-scroll-thumb: #c3c8cf;
-    --commerce-scroll-thumb-hover: #8b949e;
-}
-.dark {
-    --commerce-scroll-thumb: #45454c;
-    --commerce-scroll-thumb-hover: #71717a;
-}
 
 /* Firefox and other engines supporting standard scrollbar properties. */
 * {
@@ -302,14 +302,6 @@
 }
 
 /* Visible, compositor-friendly shimmer shared by every skeleton. */
-:root {
-    --commerce-skeleton-base: #e3e7eb;
-    --commerce-skeleton-highlight: rgb(255 255 255 / 0.85);
-}
-.dark {
-    --commerce-skeleton-base: #29292f;
-    --commerce-skeleton-highlight: rgb(255 255 255 / 0.20);
-}
 .commerce-skeleton[data-slot='skeleton'] {
     isolation: isolate;
     overflow: hidden;
