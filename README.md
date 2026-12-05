@@ -60,3 +60,5 @@ Run PHP tests only against a verified isolated test database. Use php artisan op
 `main` — do not modify, merge or deploy without explicit approval.
 
 See [AGENTS.md](AGENTS.md) for detailed rules and design standards.
+
+Receiving uses pending-delivery and history tabs with row-level receiving, confirmation and committed-save notifications.
