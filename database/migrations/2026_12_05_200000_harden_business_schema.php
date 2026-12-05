@@ -17,8 +17,9 @@ return new class extends Migration
         DB::statement('ALTER TABLE stock_counts ADD CONSTRAINT count_warehouse_identity UNIQUE (id, warehouse_id)');
         DB::statement('ALTER TABLE stock_movements ADD CONSTRAINT movement_count_warehouse_fk FOREIGN KEY (stock_count_id, warehouse_id) REFERENCES stock_counts (id, warehouse_id) ON DELETE RESTRICT');
         DB::statement('CREATE UNIQUE INDEX one_main_branch ON branches (is_main) WHERE is_main');
+        // Trigger functions can survive a test database table reset.
         DB::unprepared(<<<'SQL'
-CREATE FUNCTION commerce_validate_shift_configuration() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE OR REPLACE FUNCTION commerce_validate_shift_configuration() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
     configured pos_registers%ROWTYPE;
 BEGIN
@@ -43,7 +44,7 @@ $$;
 CREATE TRIGGER validate_shift_configuration BEFORE INSERT OR UPDATE ON register_shifts
 FOR EACH ROW EXECUTE FUNCTION commerce_validate_shift_configuration();
 
-CREATE FUNCTION commerce_lock_open_register() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE OR REPLACE FUNCTION commerce_lock_open_register() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     IF (NEW.branch_id, NEW.selling_warehouse_id, NEW.is_active)
         IS DISTINCT FROM (OLD.branch_id, OLD.selling_warehouse_id, OLD.is_active)
