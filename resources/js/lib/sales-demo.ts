@@ -21,16 +21,33 @@ export function allocateDiscount(lines:Omit<SaleLine,'discountCents'|'netCents'>
  let cumulative=0,allocated=0;
  return lines.map(l=>{cumulative+=l.grossCents;const next=total?Math.round(discount*cumulative/total):0;const share=next-allocated;allocated=next;return {...l,discountCents:share,netCents:l.grossCents-share};});
 }
+export function cashTenderCents(value:string):number|null {
+ const text=value.trim();
+ if(!/^\d+(?:\.\d{1,2})?$/.test(text))return null;
+ const [whole,fraction='']=text.split('.');
+ const cents=Number(whole)*100+Number(fraction.padEnd(2,'0'));
+ return Number.isSafeInteger(cents)?cents:null;
+}
+export function paymentReferenceError(method:string,value:string,verified:boolean,records=loadSales()):string {
+ if(method==='Cash')return '';
+ const reference=value.trim().toUpperCase();
+ if(!verified||reference.length<3||reference.length>100)return 'Enter a sample reference and confirm simulated verification.';
+ if(records.some(r=>r.method===method&&r.paymentReference?.trim().toUpperCase()===reference))return 'Payment reference already recorded.';
+ return '';
+}
 export function recordSale(sale:Sale){
  const records=loadSales();
  if(records.some(r=>r.id===sale.id))throw new Error('Sale already recorded.');
  if(sale.source!=='checkout'||sale.status!=='Completed'||!sale.lines?.length||sale.totalCents<0||!Number.isSafeInteger(sale.totalCents)||sale.lines.some(l=>!Number.isSafeInteger(l.quantity)||l.quantity<=0||!Number.isSafeInteger(l.unitCents)||l.unitCents<0||l.grossCents!==l.quantity*l.unitCents||l.discountCents<0||l.netCents!==l.grossCents-l.discountCents||l.netCents<0)||sale.lines.reduce((s,l)=>s+l.netCents,0)!==sale.totalCents)throw new Error('Invalid sale totals.');
+ if(sale.subtotalCents!==sale.lines.reduce((s,l)=>s+l.grossCents,0)||sale.discountCents!==sale.lines.reduce((s,l)=>s+l.discountCents,0)||!Number.isSafeInteger(sale.subtotalCents)||!Number.isSafeInteger(sale.discountCents)||sale.lines.some(l=>!Number.isSafeInteger(l.grossCents)||!Number.isSafeInteger(l.discountCents)||!Number.isSafeInteger(l.netCents)))throw new Error('Invalid sale breakdown.');
  if(sale.method==='Cash'&&(sale.receivedCents===null||!Number.isSafeInteger(sale.receivedCents)||sale.receivedCents<sale.totalCents||sale.changeCents!==sale.receivedCents-sale.totalCents))throw new Error('Invalid cash received.');
  if(!['Cash','Card','GCash','Maya'].includes(sale.method))throw new Error('Unsupported payment method.');
  if(sale.method!=='Cash'){
   const reference=sale.paymentReference?.trim().toUpperCase();
   if(!reference||reference.length<3||reference.length>100||!sale.paymentVerifiedAt||!Number.isFinite(Date.parse(sale.paymentVerifiedAt)))throw new Error('Manual demo verification and reference required.');
-  if(records.some(r=>r.method===sale.method&&r.paymentReference?.trim().toUpperCase()===reference))throw new Error('Payment reference already recorded.');
+  if(sale.receivedCents!==null||sale.changeCents!==null)throw new Error('Non-cash sales cannot include cash tender or change.');
+  const issue=paymentReferenceError(sale.method,reference,true,records);
+  if(issue)throw new Error(issue);
  }
  const catalog=loadBaseCatalog(),events:StockEntry[]=[];
  const requested=new Map<string,number>();
