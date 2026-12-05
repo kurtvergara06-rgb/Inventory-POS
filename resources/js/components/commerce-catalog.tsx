@@ -1,3 +1,4 @@
+import { loadAccounts, loadBranches } from '@/lib/branch-demo';
 import { toast } from 'sonner';
 import TableRowActions from '@/components/table-row-actions';
 import DetailsDialog, { DetailsSection, DetailsGrid, DetailsStatus } from '@/components/details-dialog';
@@ -11,7 +12,7 @@ import ProductForm from '@/components/product-form';
 import type { Product } from '@/lib/catalog-product';
 import { stockStatus as status } from '@/lib/catalog-product';
 import ProductPhoto from '@/components/product-photo';
-import { loadWarehouses } from '@/lib/warehouse-demo';
+import { branchWarehouseNames, loadWarehouses } from '@/lib/warehouse-demo';
 import KpiGrid from '@/components/kpi-grid';
 import StockTools from '@/components/stock-tools';
 import { canManageInventory, previewIncludes, useWorkspacePreview } from '@/lib/workspace-preview';
@@ -23,17 +24,48 @@ import { useState } from 'react';
 const currency = new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'});
 export default function CommerceCatalog({ inventory = false }: { inventory?: boolean }) {
     const {role}=useWorkspacePreview();
-    return previewIncludes(role,inventory?'/inventory':'/products')?<Catalog key={role+String(inventory)} inventory={inventory} canManage={canManageInventory(role)} canPrice={role==='Manager'&&!inventory}/>:<main className="p-6"><Head title={inventory?'Stock Management':'Products'}/><p>Select an inventory workspace in the role preview.</p><Link href="/dashboard" className="text-primary">Dashboard</Link></main>;
+    return previewIncludes(role,inventory?'/inventory':'/products')?(inventory&&role==='Inventory Officer'?<OfficerInventory/>:<Catalog key={role+String(inventory)} inventory={inventory} canManage={canManageInventory(role)} canPrice={role==='Manager'&&!inventory}/>):<main className="p-6"><Head title={inventory?'Stock Management':'Products'}/><p>Select an inventory workspace in the role preview.</p><Link href="/dashboard" className="text-primary">Dashboard</Link></main>;
 }
-function Catalog({inventory,canManage,canPrice}:{inventory:boolean;canManage:boolean;canPrice:boolean}) {
-    const [records,setRecords] = useState(()=>inventory?loadWarehouseCatalog():loadCatalog());
+function OfficerInventory() {
+    const { branches } = loadBranches();
+    const officers = loadAccounts().filter(account =>
+        account.role === 'Inventory Officer' && account.status === 'Active' &&
+        branches.some(branch => branch.status === 'Active' && branch.name === account.branch),
+    );
+    const [officerId, setOfficerId] = useState(() => officers[0]?.id);
+    const officer = officers.find(account => account.id === officerId);
+    const branch = branches.find(branch => branch.status === 'Active' && branch.name === officer?.branch);
+
+    return <>
+        <div className="mx-auto w-full max-w-[1600px] px-4 pt-4 text-sm md:px-6 md:pt-6">
+            {officers.length > 1 && <label className="flex flex-wrap items-center gap-2">
+                Demo Inventory Officer
+                <select className="rounded-md border bg-background p-2" value={officerId} onChange={event => setOfficerId(Number(event.target.value))}>
+                    {officers.map(account => <option value={account.id} key={account.id}>{account.name} · {account.branch}</option>)}
+                </select>
+            </label>}
+            {branch && <p className="mt-2 text-muted-foreground">Assigned branch: {branch.name}</p>}
+        </div>
+        {branch
+            ? <Catalog key={branch.id} inventory canManage={false} canPrice={false} branchId={branch.id}/>
+            : <main className="p-4 md:p-6"><Head title="Stock Management"/><h1 className="text-2xl font-semibold">Stock Management</h1><p className="mt-2 text-sm text-muted-foreground">Assign an active demo Inventory Officer to an active branch to view its stock.</p></main>}
+    </>;
+}
+function Catalog({inventory,canManage,canPrice,branchId}:{inventory:boolean;canManage:boolean;canPrice:boolean;branchId?:number}) {
+    const [branchWarehouses] = useState(() => branchId === undefined ? null : branchWarehouseNames(branchId));
+    const [records,setRecords] = useState(() => {
+        if (!inventory) return loadCatalog();
+        const stock = loadWarehouseCatalog();
+        return branchWarehouses ? stock.filter(product => branchWarehouses.has(product.warehouse)) : stock;
+    });
+    const warehouses = branchWarehouses ? [...branchWarehouses] : [...new Set([...records.map(p=>p.warehouse),...loadWarehouses().map(w=>w.name)])];
     const [attributes,setAttributes]=useState<Attributes>(()=>({category:[...new Set(records.map(p=>p.category))],unit:[...new Set(['Piece','Pack','Box','Case','Kilogram','Liter',...records.map(p=>p.unit||'Piece')])],brand:[...new Set(records.flatMap(p=>p.brand?[p.brand]:[]))]}));
     const [pricing,setPricing]=useState<Product|null>(null),[notice,setNotice]=useState('');
     function persistRecords(next:Product[],message='Catalog changes saved successfully.'){try{saveCatalog(next);setRecords(next);setNotice('');toast.success(message,{description:'Saved in this demo browser session.'});return true;}catch{setNotice('Unable to save catalog in browser storage.');toast.error('Unable to save catalog.');return false;}}
     const [managing,setManaging]=useState<AttributeKind|null>(()=>{const value=typeof window==='undefined'?null:new URLSearchParams(window.location.search).get('catalog');return value==='category'||value==='unit'||value==='brand'?value:null;});
     const [brand,setBrand]=useState('All brands');
     const [unit,setUnit]=useState('All units');
-    const [warehouse,setWarehouse]=useState(()=>{if(!inventory||typeof window==='undefined')return 'All warehouses';const value=new URLSearchParams(window.location.search).get('warehouse');return value&&[...records.map(p=>p.warehouse),...loadWarehouses().map(w=>w.name)].includes(value)?value:'All warehouses';});
+    const [warehouse,setWarehouse]=useState(()=>{if(!inventory||typeof window==='undefined')return 'All warehouses';const value=new URLSearchParams(window.location.search).get('warehouse');return value&&warehouses.includes(value)?value:'All warehouses';});
     function saveAttribute(kind:AttributeKind,name:string,previous?:string){
         if(!canManage)return;
         setAttributes(old=>({...old,[kind]:previous?old[kind].map(v=>v===previous?name:v):[...old[kind],name]}));
@@ -53,7 +85,6 @@ function Catalog({inventory,canManage,canPrice}:{inventory:boolean;canManage:boo
     const [editing,setEditing] = useState<Product|null>(null);
     const title = inventory ? 'Stock Management' : 'Products';
     const categories = attributes.category;
-    const warehouses = [...new Set([...records.map(p=>p.warehouse),...loadWarehouses().map(w=>w.name)])];
     const filtered = records.filter(p=>(p.name+' '+p.sku+' '+p.warehouse+' '+(p.barcode??'')).toLowerCase().includes(search.toLowerCase()) && (category==='All categories'||p.category===category) && (brand==='All brands'||(brand==='Unbranded'?!p.brand:p.brand===brand)) && (unit==='All units'||(p.unit||'Piece')===unit) && (availability==='All statuses'||status(p)===availability) && (!inventory||((warehouse==='All warehouses'||p.warehouse===warehouse)))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='reverse'?b.name.localeCompare(a.name):sort==='high'?(inventory?b.stock-a.stock:b.price-a.price):sort==='low'?(inventory?a.stock-b.stock:a.price-b.price):0);
     const pageSize=8;
     const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
@@ -69,15 +100,15 @@ function Catalog({inventory,canManage,canPrice}:{inventory:boolean;canManage:boo
             <Head title={title}/>
             <main className="mx-auto w-full max-w-[1600px] space-y-4 p-4 md:p-6">
                 <header className="flex flex-wrap items-center justify-between gap-3">
-                    <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Inventory</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">Demo data</span></div><h1 className="text-2xl font-semibold tracking-tight">{title}</h1><p className="mt-1 text-sm text-muted-foreground">{inventory?'Monitor stock levels across your locations.':canPrice?'Monitor products and manage selling prices.':'Manage product identification and availability.'}</p></div>
+                    <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Inventory</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">Demo data</span></div><h1 className="text-2xl font-semibold tracking-tight">{title}</h1><p className="mt-1 text-sm text-muted-foreground">{inventory?(branchWarehouses?'View stock in your assigned branch.':'Monitor stock levels across your locations.'):canPrice?'Monitor products and manage selling prices.':'Manage product identification and availability.'}</p></div>
                     {inventory&&<StockTools/>}
                     {!inventory&&!canManage&&<Link href="/dashboard" className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm hover:bg-accent"><ArrowLeft size={16}/>Dashboard</Link>}
                     {!inventory&&canManage&&<div className="flex flex-wrap gap-2"><DropdownMenu><DropdownMenuTrigger asChild><button className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm hover:bg-accent"><Settings2 size={16}/>Catalog settings<ChevronDown size={14}/></button></DropdownMenuTrigger><DropdownMenuContent align="end">{(Object.keys(attributeLabels) as AttributeKind[]).map(kind=>{const Icon=attributeIcons[kind];return <DropdownMenuItem key={kind} onSelect={()=>setManaging(kind)}><Icon size={16}/>{attributeLabels[kind]}</DropdownMenuItem>})}</DropdownMenuContent></DropdownMenu><button onClick={()=>{setEditing(null);setAdding(true)}} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"><Plus size={16}/>Add product</button></div>}
                 </header>
                 
                 <KpiGrid metrics={[
-                    {label:'Total products',value:records.length,detail:'All catalog SKUs',icon:Package,tone:'info',accent:true},
-                    {label:inventory?'Units in stock':'Healthy stock',value:inventory?records.reduce((n,p)=>n+p.stock,0):records.filter(p=>status(p)==='In stock').length,detail:inventory?'Across sample locations':'Products above reorder level',icon:Boxes,tone:'positive'},
+                    {label:'Total products',value:records.length,detail:branchWarehouses?'Assigned branch':'All catalog SKUs',icon:Package,tone:'info',accent:true},
+                    {label:inventory?'Units in stock':'Healthy stock',value:inventory?records.reduce((n,p)=>n+p.stock,0):records.filter(p=>status(p)==='In stock').length,detail:inventory?(branchWarehouses?'Assigned branch':'Across sample locations'):'Products above reorder level',icon:Boxes,tone:'positive'},
                     {label:'Low stock',value:records.filter(p=>status(p)==='Low stock').length,detail:'At or below reorder level',icon:TriangleAlert,tone:'warning',accent:true},
                     {label:'Out of stock',value:records.filter(p=>p.stock===0).length,detail:'No units available',icon:PackageX,tone:'danger',accent:true},
                 ]}/>

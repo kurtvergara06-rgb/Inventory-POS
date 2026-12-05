@@ -4,7 +4,7 @@ import { readDemo, writeDemo } from './connected-demo';
 import { loadBaseCatalog, sellable } from './demo-catalog';
 import { balances, stockWrite } from './inventory-demo';
 import type { StockEntry } from './inventory-demo';
-import { loadWarehouses } from './warehouse-demo';
+import { branchWarehouseNames } from './warehouse-demo';
 import { previewData } from './module-demo-data';
 
 export type SaleLine = {sku:string;name:string;quantity:number;unitCents:number;grossCents:number;discountCents:number;netCents:number};
@@ -59,7 +59,7 @@ export function recordSale(sale:Sale){
  const shift=checkoutShift(branchData,sale.sessionId,sale.cashierId);
  if(sale.registerId!==shift.register.id||sale.branchId!==shift.branch.id||sale.registerCode!==shift.register.code||sale.cashier!==shift.cashier.name||sale.branch!==shift.branch.name)throw new Error('Register shift attribution changed.');
  const nextSession={...shift.session,branchId:shift.branch.id,branchName:shift.branch.name,registerCode:shift.register.code,movements:sale.method==='Cash'&&sale.totalCents>0?[...shift.session.movements,{kind:'POS cash sale' as const,amount:sale.totalCents,reason:sale.id,at:sale.date??new Date().toISOString()}]:shift.session.movements};
- const allowedWarehouses=new Set(loadWarehouses().filter(w=>w.branchId===shift.branch.id&&w.status==='Active').map(w=>w.name));
+ const allowedWarehouses=branchWarehouseNames(shift.branch.id, true);
  const catalog=loadBaseCatalog(),events:StockEntry[]=[];
  const requested=new Map<string,number>();
  for(const line of sale.lines)requested.set(line.sku,(requested.get(line.sku)??0)+line.quantity);

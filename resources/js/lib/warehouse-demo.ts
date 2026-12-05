@@ -15,3 +15,9 @@ export function loadWarehouses():Warehouse[]{
  return [{id:1,name:'Main warehouse',branchId:main?.id??0,type:'Main warehouse',address:main?.address??'',status:'Active',remarks:''},{id:2,name:'Retail stockroom',branchId:retail?.id??0,type:'Stockroom',address:retail?.address??'',status:'Active',remarks:''}];
 }
 export function saveWarehouses(records:Warehouse[]){sessionStorage.setItem(key,JSON.stringify(records));}
+
+export function branchWarehouseNames(branchId: number, activeOnly = false): Set<string> {
+    return new Set(loadWarehouses()
+        .filter(warehouse => warehouse.branchId === branchId && (!activeOnly || warehouse.status === 'Active'))
+        .map(warehouse => warehouse.name));
+}

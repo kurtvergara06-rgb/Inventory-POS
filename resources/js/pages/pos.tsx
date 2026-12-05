@@ -9,7 +9,8 @@ import DetailsDialog from '@/components/details-dialog';
 import ConfirmationDialog from '@/components/confirmation-dialog';
 import { Head, Link } from '@inertiajs/react';
 import { Barcode, CreditCard, Minus, Plus, Receipt, Search, UserRound, Trash2, Wallet, X, Maximize, Minimize } from 'lucide-react';
-import { loadCatalog, sellable } from '@/lib/demo-catalog';
+import { loadCheckoutCatalog } from '@/lib/demo-catalog';
+import { branchWarehouseNames } from '@/lib/warehouse-demo';
 import ProductPhoto from '@/components/product-photo';
 import { previewIncludes, useWorkspacePreview } from '@/lib/workspace-preview';
 import { useCashierFocus } from '@/lib/cashier-focus';
@@ -27,7 +28,19 @@ export default function Pos() {
 }
 function Checkout() {
     const [shift,setShift]=useState<ShiftSelection|null>(null);
-    const [products,setProducts]=useState(()=>loadCatalog().filter(sellable));
+    const [products,setProducts]=useState<Product[]>([]);
+    function changeShift(selection: ShiftSelection | null) {
+        if (!selection) {
+            setShift(null);
+            setProducts([]);
+            setQuery('');
+            return;
+        }
+        const { branch } = checkoutShift(loadBranches(), selection.sessionId, selection.cashierId);
+        setProducts(loadCheckoutCatalog(branchWarehouseNames(branch.id, true)));
+        setShift(selection);
+        setNotice('');
+    }
     const {focused,setFocused}=useCashierFocus();
     const scanner = useRef<HTMLInputElement>(null);
     const [query,setQuery] = useState('');
@@ -91,7 +104,7 @@ function Checkout() {
             const sale:Sale={id,date:new Date().toISOString(),sessionId:shift.sessionId,cashierId:shift.cashierId,registerId:context.register.id,registerCode:context.register.code,branchId:context.branch.id,cashier:context.cashier.name,branch:context.branch.name,...customerSnapshot(customerId),method,pricing,status:'Completed',source:'checkout',paymentReference:method==='Cash'?undefined:reference.trim().toUpperCase(),paymentVerifiedAt:method==='Cash'?undefined:new Date().toISOString(),totalCents,subtotalCents:Math.round(subtotal*100),discountCents:Math.round(discountAmount*100),receivedCents:received,changeCents:received===null?null:received-totalCents,lines:allocateDiscount(lines.map(p=>({sku:p.sku,name:p.name,quantity:cart[p.sku],unitCents:Math.round(unitPrice(p)*100),grossCents:Math.round(unitPrice(p)*100)*cart[p.sku]})),Math.round(discountAmount*100))};
             recordSale(sale);
             setReceipt(sale);
-            setCart({});setCustomerId(null);setPricing('Retail');setQuery('');setPayment(false);setNotice('Demo sale recorded: '+id);setProducts(loadCatalog().filter(sellable));
+            setCart({});setCustomerId(null);setPricing('Retail');setQuery('');setPayment(false);setNotice('Demo sale recorded: '+id);setProducts(loadCheckoutCatalog(branchWarehouseNames(context.branch.id, true)));
         }catch(error){console.error('Demo sale completion failed:',error);setPaymentError((error instanceof Error?error.message:'Could not save demo sale.')+' Your cart has been retained.');completing.current=false;}
     }
     const visible = products.filter(p=>(p.name+' '+p.sku+' '+(p.barcode??'')).toLowerCase().includes(lookupQuery.trim().toLowerCase()));
@@ -118,10 +131,10 @@ function Checkout() {
                     <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Commerce / Checkout</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">Demo mode</span></div><h1 className="text-2xl font-semibold tracking-tight">Point of sale</h1><p className="mt-1 text-sm text-muted-foreground">Scan items and process customer payments.</p></div>
                     <div className="flex flex-wrap items-center gap-2"><button type="button" aria-pressed={focused} onClick={()=>setFocused(!focused)} className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-xs hover:bg-accent">{focused?<Minimize size={15}/>:<Maximize size={15}/>} {focused?'Exit cashier mode':'Cashier mode'}</button>{shift&&<button onClick={()=>setHeldOpen(true)} className="rounded-md border bg-card px-3 py-2 text-xs">Held orders ({held.length})</button>}</div>
                 </header>
-                <CashierShift selection={shift} onChange={setShift} busy={count>0||held.length>0||payment||!!receipt}/>
+                <CashierShift selection={shift} onChange={changeShift} busy={count>0||held.length>0||payment||!!receipt}/>
                 {shift&&<div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_380px]">
                     <section className="min-w-0 space-y-3">
-                        <form onSubmit={e=>{e.preventDefault();const code=query.trim();if(!code)return;const product=products.find(item=>item.sku.toLowerCase()===code.toLowerCase()||item.barcode===code);if(!product){setNotice('No registered sellable product matches this code. Use Product lookup.');return;}if(product.stock<=(cart[product.sku]||0)){setNotice('Insufficient available stock for '+product.name+'.');return;}add(product);setQuery('');setNotice(product.name+' scanned.');scanner.current?.focus();}} className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3 focus-within:border-primary">
+                        <form onSubmit={e=>{e.preventDefault();const code=query.trim();if(!code)return;const product=products.find(item=>item.sku.toLowerCase()===code.toLowerCase()||item.barcode===code);if(!product){setNotice('No sellable stock in this branch matches this code. Use Product lookup.');return;}if(product.stock<=(cart[product.sku]||0)){setNotice('Insufficient available stock for '+product.name+'.');return;}add(product);setQuery('');setNotice(product.name+' scanned.');scanner.current?.focus();}} className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3 focus-within:border-primary">
                             <Barcode size={24} className="text-primary"/><input ref={scanner} value={query} onChange={e=>setQuery(e.target.value)} aria-label="Scan barcode or enter SKU" placeholder="Scan barcode or enter SKU..." autoComplete="off" className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"/><kbd className="rounded border px-2 py-1 text-xs text-muted-foreground">F2</kbd><button type="submit" className="rounded-md border px-3 py-2 text-sm">Add</button><button type="button" onClick={()=>{setLookupQuery('');setLookup(true)}} className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-accent"><Search size={16}/>Product lookup</button>
                         </form>
                         <p role="status" className="min-h-5 text-xs text-muted-foreground">{notice||'Ready to scan · Sample SKU: SKU-001'}</p>
