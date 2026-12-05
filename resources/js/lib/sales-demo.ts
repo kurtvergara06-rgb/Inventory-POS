@@ -5,7 +5,7 @@ import type { StockEntry } from './inventory-demo';
 import { previewData } from './module-demo-data';
 
 export type SaleLine = {sku:string;name:string;quantity:number;unitCents:number;grossCents:number;discountCents:number;netCents:number};
-export type Sale = {id:string;date:string|null;cashier:string|null;branch:string|null;customer:string;method:string;pricing:string|null;status:'Completed'|'Voided';totalCents:number;subtotalCents:number|null;discountCents:number|null;receivedCents:number|null;changeCents:number|null;lines:SaleLine[]|null;source:'legacy'|'checkout'};
+export type Sale = {id:string;date:string|null;cashier:string|null;branch:string|null;customer:string;method:string;pricing:string|null;status:'Completed'|'Voided';totalCents:number;subtotalCents:number|null;discountCents:number|null;receivedCents:number|null;changeCents:number|null;lines:SaleLine[]|null;source:'legacy'|'checkout';paymentReference?:string;paymentVerifiedAt?:string};
 const key='commerce-sales-demo-v1';
 const legacy:Sale[]=previewData['/sales'].rows.map(r=>({id:String(r[0]),customer:String(r[1]),method:String(r[2]),totalCents:Math.round(Number(r[3])*100),status:r[4]==='Voided'?'Voided':'Completed',date:null,cashier:null,branch:null,pricing:null,subtotalCents:null,discountCents:null,receivedCents:null,changeCents:null,lines:null,source:'legacy'}));
 export function loadSales():Sale[]{
@@ -26,6 +26,12 @@ export function recordSale(sale:Sale){
  if(records.some(r=>r.id===sale.id))throw new Error('Sale already recorded.');
  if(sale.source!=='checkout'||sale.status!=='Completed'||!sale.lines?.length||sale.totalCents<0||!Number.isSafeInteger(sale.totalCents)||sale.lines.some(l=>!Number.isSafeInteger(l.quantity)||l.quantity<=0||!Number.isSafeInteger(l.unitCents)||l.unitCents<0||l.grossCents!==l.quantity*l.unitCents||l.discountCents<0||l.netCents!==l.grossCents-l.discountCents||l.netCents<0)||sale.lines.reduce((s,l)=>s+l.netCents,0)!==sale.totalCents)throw new Error('Invalid sale totals.');
  if(sale.method==='Cash'&&(sale.receivedCents===null||!Number.isSafeInteger(sale.receivedCents)||sale.receivedCents<sale.totalCents||sale.changeCents!==sale.receivedCents-sale.totalCents))throw new Error('Invalid cash received.');
+ if(!['Cash','Card','GCash','Maya'].includes(sale.method))throw new Error('Unsupported payment method.');
+ if(sale.method!=='Cash'){
+  const reference=sale.paymentReference?.trim().toUpperCase();
+  if(!reference||reference.length<3||reference.length>100||!sale.paymentVerifiedAt||!Number.isFinite(Date.parse(sale.paymentVerifiedAt)))throw new Error('Manual demo verification and reference required.');
+  if(records.some(r=>r.method===sale.method&&r.paymentReference?.trim().toUpperCase()===reference))throw new Error('Payment reference already recorded.');
+ }
  const catalog=loadBaseCatalog(),events:StockEntry[]=[];
  const requested=new Map<string,number>();
  for(const line of sale.lines)requested.set(line.sku,(requested.get(line.sku)??0)+line.quantity);
