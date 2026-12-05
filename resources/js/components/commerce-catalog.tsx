@@ -53,19 +53,36 @@ function OfficerInventory() {
 }
 function Catalog({inventory,canManage,canPrice,branchId}:{inventory:boolean;canManage:boolean;canPrice:boolean;branchId?:number}) {
     const [branchWarehouses] = useState(() => branchId === undefined ? null : branchWarehouseNames(branchId));
-    const [records,setRecords] = useState(() => {
-        if (!inventory) return loadCatalog();
-        const stock = loadWarehouseCatalog();
-        return branchWarehouses ? stock.filter(product => branchWarehouses.has(product.warehouse)) : stock;
-    });
-    const warehouses = branchWarehouses ? [...branchWarehouses] : [...new Set([...records.map(p=>p.warehouse),...loadWarehouses().map(w=>w.name)])];
+    const [records,setRecords] = useState(() => inventory ? loadWarehouseCatalog() : loadCatalog());
+    const warehouseLocations = inventory ? loadWarehouses() : [];
+    const branches = inventory ? loadBranches().branches : [];
+    const warehouses = [...new Set([...warehouseLocations.map(location => location.name), ...records.map(product => product.warehouse)])];
+    const defaultWarehouse = branchWarehouses ? 'Assigned branch warehouses' : 'All warehouses';
+    const warehouseOptions = [
+        ...(branchWarehouses ? [{ value: defaultWarehouse, label: defaultWarehouse }] : []),
+        { value: 'All warehouses', label: 'All warehouses' },
+        ...warehouses.map(name => {
+            const location = warehouseLocations.find(warehouse => warehouse.name === name);
+            const branch = branches.find(branch => branch.id === location?.branchId);
+            return { value: name, label: branch ? `${name} · ${branch.name}` : name };
+        }),
+    ];
     const [attributes,setAttributes]=useState<Attributes>(()=>({category:[...new Set(records.map(p=>p.category))],unit:[...new Set(['Piece','Pack','Box','Case','Kilogram','Liter',...records.map(p=>p.unit||'Piece')])],brand:[...new Set(records.flatMap(p=>p.brand?[p.brand]:[]))]}));
     const [pricing,setPricing]=useState<Product|null>(null),[notice,setNotice]=useState('');
     function persistRecords(next:Product[],message='Catalog changes saved successfully.'){try{saveCatalog(next);setRecords(next);setNotice('');toast.success(message,{description:'Saved in this demo browser session.'});return true;}catch{setNotice('Unable to save catalog in browser storage.');toast.error('Unable to save catalog.');return false;}}
     const [managing,setManaging]=useState<AttributeKind|null>(()=>{const value=typeof window==='undefined'?null:new URLSearchParams(window.location.search).get('catalog');return value==='category'||value==='unit'||value==='brand'?value:null;});
     const [brand,setBrand]=useState('All brands');
     const [unit,setUnit]=useState('All units');
-    const [warehouse,setWarehouse]=useState(()=>{if(!inventory||typeof window==='undefined')return 'All warehouses';const value=new URLSearchParams(window.location.search).get('warehouse');return value&&warehouses.includes(value)?value:'All warehouses';});
+    const [warehouse,setWarehouse] = useState(() => {
+        if (!inventory || typeof window === 'undefined') return defaultWarehouse;
+        const requested = new URLSearchParams(window.location.search).get('warehouse');
+        return requested && warehouses.includes(requested) ? requested : defaultWarehouse;
+    });
+    const scopedRecords = warehouse === 'Assigned branch warehouses'
+        ? records.filter(product => branchWarehouses?.has(product.warehouse))
+        : warehouse === 'All warehouses'
+            ? records
+            : records.filter(product => product.warehouse === warehouse);
     function saveAttribute(kind:AttributeKind,name:string,previous?:string){
         if(!canManage)return;
         setAttributes(old=>({...old,[kind]:previous?old[kind].map(v=>v===previous?name:v):[...old[kind],name]}));
@@ -85,7 +102,7 @@ function Catalog({inventory,canManage,canPrice,branchId}:{inventory:boolean;canM
     const [editing,setEditing] = useState<Product|null>(null);
     const title = inventory ? 'Stock Management' : 'Products';
     const categories = attributes.category;
-    const filtered = records.filter(p=>(p.name+' '+p.sku+' '+p.warehouse+' '+(p.barcode??'')).toLowerCase().includes(search.toLowerCase()) && (category==='All categories'||p.category===category) && (brand==='All brands'||(brand==='Unbranded'?!p.brand:p.brand===brand)) && (unit==='All units'||(p.unit||'Piece')===unit) && (availability==='All statuses'||status(p)===availability) && (!inventory||((warehouse==='All warehouses'||p.warehouse===warehouse)))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='reverse'?b.name.localeCompare(a.name):sort==='high'?(inventory?b.stock-a.stock:b.price-a.price):sort==='low'?(inventory?a.stock-b.stock:a.price-b.price):0);
+    const filtered = scopedRecords.filter(p=>(p.name+' '+p.sku+' '+p.warehouse+' '+(p.barcode??'')).toLowerCase().includes(search.toLowerCase()) && (category==='All categories'||p.category===category) && (brand==='All brands'||(brand==='Unbranded'?!p.brand:p.brand===brand)) && (unit==='All units'||(p.unit||'Piece')===unit) && (availability==='All statuses'||status(p)===availability)).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='reverse'?b.name.localeCompare(a.name):sort==='high'?(inventory?b.stock-a.stock:b.price-a.price):sort==='low'?(inventory?a.stock-b.stock:a.price-b.price):0);
     const pageSize=8;
     const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
     const current=Math.min(page,pages);
@@ -100,20 +117,20 @@ function Catalog({inventory,canManage,canPrice,branchId}:{inventory:boolean;canM
             <Head title={title}/>
             <main className="mx-auto w-full max-w-[1600px] space-y-4 p-4 md:p-6">
                 <header className="flex flex-wrap items-center justify-between gap-3">
-                    <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Inventory</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">Demo data</span></div><h1 className="text-2xl font-semibold tracking-tight">{title}</h1><p className="mt-1 text-sm text-muted-foreground">{inventory?(branchWarehouses?'View stock in your assigned branch.':'Monitor stock levels across your locations.'):canPrice?'Monitor products and manage selling prices.':'Manage product identification and availability.'}</p></div>
+                    <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Inventory</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">Demo data</span></div><h1 className="text-2xl font-semibold tracking-tight">{title}</h1><p className="mt-1 text-sm text-muted-foreground">{inventory?(branchWarehouses?'Stock Management starts with your assigned branch. Use the warehouse filter to view other locations.':'Monitor stock levels across your locations.'):canPrice?'Monitor products and manage selling prices.':'Manage product identification and availability.'}</p></div>
                     {inventory&&<StockTools/>}
                     {!inventory&&!canManage&&<Link href="/dashboard" className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm hover:bg-accent"><ArrowLeft size={16}/>Dashboard</Link>}
                     {!inventory&&canManage&&<div className="flex flex-wrap gap-2"><DropdownMenu><DropdownMenuTrigger asChild><button className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm hover:bg-accent"><Settings2 size={16}/>Catalog settings<ChevronDown size={14}/></button></DropdownMenuTrigger><DropdownMenuContent align="end">{(Object.keys(attributeLabels) as AttributeKind[]).map(kind=>{const Icon=attributeIcons[kind];return <DropdownMenuItem key={kind} onSelect={()=>setManaging(kind)}><Icon size={16}/>{attributeLabels[kind]}</DropdownMenuItem>})}</DropdownMenuContent></DropdownMenu><button onClick={()=>{setEditing(null);setAdding(true)}} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"><Plus size={16}/>Add product</button></div>}
                 </header>
                 
                 <KpiGrid metrics={[
-                    {label:'Total products',value:records.length,detail:branchWarehouses?'Assigned branch':'All catalog SKUs',icon:Package,tone:'info',accent:true},
-                    {label:inventory?'Units in stock':'Healthy stock',value:inventory?records.reduce((n,p)=>n+p.stock,0):records.filter(p=>status(p)==='In stock').length,detail:inventory?(branchWarehouses?'Assigned branch':'Across sample locations'):'Products above reorder level',icon:Boxes,tone:'positive'},
-                    {label:'Low stock',value:records.filter(p=>status(p)==='Low stock').length,detail:'At or below reorder level',icon:TriangleAlert,tone:'warning',accent:true},
-                    {label:'Out of stock',value:records.filter(p=>p.stock===0).length,detail:'No units available',icon:PackageX,tone:'danger',accent:true},
+                    {label:'Total products',value:scopedRecords.length,detail:inventory?warehouse:'All catalog SKUs',icon:Package,tone:'info',accent:true},
+                    {label:inventory?'Units in stock':'Healthy stock',value:inventory?scopedRecords.reduce((n,p)=>n+p.stock,0):scopedRecords.filter(p=>status(p)==='In stock').length,detail:inventory?warehouse:'Products above reorder level',icon:Boxes,tone:'positive'},
+                    {label:'Low stock',value:scopedRecords.filter(p=>status(p)==='Low stock').length,detail:'At or below reorder level',icon:TriangleAlert,tone:'warning',accent:true},
+                    {label:'Out of stock',value:scopedRecords.filter(p=>p.stock===0).length,detail:'No units available',icon:PackageX,tone:'danger',accent:true},
                 ]}/>
                 <section className="rounded-lg border bg-card">
-                    <div className="border-b p-3"><TableToolbar search={search} onSearch={v=>{setSearch(v);setPage(1)}} searchPlaceholder="Search products or SKU..." fields={[...(inventory?[{name:'warehouse',label:'Warehouse',type:'select' as const,options:['All warehouses',...warehouses].map(v=>({value:v,label:v}))}]:[]),{name:'category',label:'Category',type:'select',options:['All categories',...categories].map(v=>({value:v,label:v}))},...(!inventory?[{name:'brand',label:'Brand',type:'select' as const,options:['All brands','Unbranded',...attributes.brand].map(v=>({value:v,label:v}))},{name:'unit',label:'Unit',type:'select' as const,options:['All units',...attributes.unit].map(v=>({value:v,label:v}))}]:[]),{name:'status',label:'Stock status',type:'select',options:['All statuses','In stock','Low stock','Out of stock'].map(v=>({value:v,label:v}))}]} filters={{category,status:availability,...(inventory?{warehouse}:{brand,unit})}} defaults={{category:'All categories',status:'All statuses',...(inventory?{warehouse:'All warehouses'}:{brand:'All brands',unit:'All units'})}} onFilter={v=>{setCategory(v.category);setAvailability(v.status);setBrand(v.brand??'All brands');setUnit(v.unit??'All units');setWarehouse(v.warehouse??'All warehouses');setPage(1)}} sort={sort} defaultSort="default" onSort={v=>{setSort(v);setPage(1)}} sortOptions={[{value:'default',label:'Default order'},{value:'name',label:'Name (A–Z)'},{value:'reverse',label:'Name (Z–A)'},{value:'high',label:inventory?'Highest stock':'Highest price'},{value:'low',label:inventory?'Lowest stock':'Lowest price'}]} actions={<button onClick={exportPreview} className="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-accent"><Download size={15}/>Export</button>}/></div>
+                    <div className="border-b p-3"><TableToolbar search={search} onSearch={v=>{setSearch(v);setPage(1)}} searchPlaceholder="Search products or SKU..." fields={[...(inventory?[{name:'warehouse',label:'Warehouse',type:'select' as const,options:warehouseOptions}]:[]),{name:'category',label:'Category',type:'select',options:['All categories',...categories].map(v=>({value:v,label:v}))},...(!inventory?[{name:'brand',label:'Brand',type:'select' as const,options:['All brands','Unbranded',...attributes.brand].map(v=>({value:v,label:v}))},{name:'unit',label:'Unit',type:'select' as const,options:['All units',...attributes.unit].map(v=>({value:v,label:v}))}]:[]),{name:'status',label:'Stock status',type:'select',options:['All statuses','In stock','Low stock','Out of stock'].map(v=>({value:v,label:v}))}]} filters={{category,status:availability,...(inventory?{warehouse}:{brand,unit})}} defaults={{category:'All categories',status:'All statuses',...(inventory?{warehouse:defaultWarehouse}:{brand:'All brands',unit:'All units'})}} onFilter={v=>{setCategory(v.category);setAvailability(v.status);setBrand(v.brand??'All brands');setUnit(v.unit??'All units');setWarehouse(v.warehouse??defaultWarehouse);setPage(1)}} sort={sort} defaultSort="default" onSort={v=>{setSort(v);setPage(1)}} sortOptions={[{value:'default',label:'Default order'},{value:'name',label:'Name (A–Z)'},{value:'reverse',label:'Name (Z–A)'},{value:'high',label:inventory?'Highest stock':'Highest price'},{value:'low',label:inventory?'Lowest stock':'Lowest price'}]} actions={<button onClick={exportPreview} className="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm hover:bg-accent"><Download size={15}/>Export</button>}/></div>
                     <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-muted/40 text-xs text-muted-foreground"><tr>{['Product','SKU',inventory?'Warehouse':'Category',inventory?'Available':'Retail price',...(!inventory?['Wholesale price']:[]),'Status','Action'].map(c=><th key={c} scope="col" className="px-4 py-3 font-medium">{c}</th>)}</tr></thead><tbody>
                         {visible.map(p=><tr key={p.sku+":"+p.warehouse} className="border-t transition-colors hover:bg-muted/25"><td className="px-4 py-3"><div className="flex items-center gap-3"><ProductPhoto sku={p.sku} name={p.name} photo={p.photo} className="size-10 border"/><div><p className="font-medium">{p.name}</p><p className="text-xs text-muted-foreground">{inventory?p.category:(p.active===false?'Inactive product':'Sample catalog')}</p></div></div></td><td className="px-4 py-3 font-mono text-xs text-muted-foreground">{p.sku}</td><td className="px-4 py-3">{inventory?p.warehouse:p.category}</td><td className="px-4 py-3 font-medium tabular-nums">{inventory?p.stock:p.price>0?currency.format(p.price):'Not configured'}</td>{!inventory&&<td className="px-4 py-3 tabular-nums">{p.wholesalePrice!==undefined?currency.format(p.wholesalePrice):'—'}</td>}<td className="px-4 py-3"><span className={'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-xs '+(p.stock===0?'bg-red-500/10 text-red-700 dark:text-red-300':status(p)==='Low stock'?'bg-amber-500/10 text-amber-700 dark:text-amber-300':'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300')}><span className="size-1.5 rounded-full bg-current"/>{status(p)}</span></td><td className="px-4 py-3"><TableRowActions actions={[{label:'View',icon:Eye,description:'View '+p.name,onClick:()=>setSelected(p)},...(inventory&&canManage&&status(p)!=='In stock'?[{label:'Request restock',icon:ClipboardPlus,href:'/purchase-requests?sku='+encodeURIComponent(p.sku)}]:[]),...(!inventory&&canManage?[{label:'Edit',icon:Pencil,description:'Edit '+p.name,onClick:()=>{setEditing(p);setAdding(true)}}]:[]),...(canPrice?[{label:'Edit pricing',icon:Pencil,description:'Edit pricing for '+p.name,onClick:()=>setPricing(p)}]:[])]}/></td></tr>)}
                         {!visible.length&&<tr><td colSpan={inventory?6:7} className="py-16 text-center text-muted-foreground">No products match your filters.</td></tr>}
