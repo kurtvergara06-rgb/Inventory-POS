@@ -1,6 +1,6 @@
 import type { Product } from './catalog-product';
 import { readDemo } from './connected-demo';
-export type StockEntry={reference:string;sku:string;warehouse:string;quantity:number;at:string;kind:'Receiving'|'POS sale'|'POS return';batch?:string;expiry?:string};
+export type StockEntry={reference:string;sku:string;warehouse:string;quantity:number;at:string;kind:'Receiving'|'POS sale'|'POS return'|'Stock In'|'Stock Out'|'Transfer dispatch'|'Transfer receipt'|'Stock Adjustment'|'Stock Count';batch?:string;expiry?:string};
 const key='inventory-events';
 export function stockEntries():StockEntry[]{
  const raw=readDemo(key);if(raw===null)return [];

@@ -1,11 +1,11 @@
-import { demoCatalog } from '@/lib/demo-catalog';
+import { loadWarehouseCatalog } from '@/lib/demo-catalog';
 import { loadBranches } from '@/lib/branch-demo';
 
 export const warehouseTypes=['Main warehouse','Stockroom','Distribution center','Other'] as const;
 export type Warehouse={id:number;name:string;branchId:number;type:typeof warehouseTypes[number];address:string;status:'Active'|'Inactive';remarks:string};
 const key='commerce-warehouses-demo-v1';
 export const warehouseCode=(id:number)=>'WH-'+String(id).padStart(3,'0');
-export const warehouseProducts=(name:string)=>demoCatalog.filter(p=>p.warehouse===name);
+export const warehouseProducts=(name:string)=>loadWarehouseCatalog().filter(p=>p.warehouse===name);
 export const warehouseUnits=(name:string)=>warehouseProducts(name).reduce((sum,p)=>sum+p.stock,0);
 export function loadWarehouses():Warehouse[]{
  try{const raw=sessionStorage.getItem(key);if(raw){const data:unknown=JSON.parse(raw);if(Array.isArray(data))return data as Warehouse[];}}catch{/* sample fallback */}
