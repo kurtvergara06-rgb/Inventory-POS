@@ -19,7 +19,7 @@ Current phase: **UI/UX foundation and interactive demo workflows**. The applicat
 - POS: cashier prototype with shared sidebar preserving the user's chosen state, standard header and optional distraction-free cashier mode, barcode-first transaction table, retail/wholesale pricing, optional customer selection, held transactions, payment confirmation and demo receipts.
 - Navigation: six governance-focused Administrator top-level entries with expandable submenus instead of horizontal tabs; operational pages remain available through the relevant role previews; nested role-specific navigation for operational roles, hidden sidebar scrollbar.
 - Header: Notifications, Quick Actions and Help & Shortcuts; appearance in account settings.
-- Sales and purchasing: shared demo checkout, sales ledger, purchase requests/orders, receiving and stock events. Cashier opens/resumes a register shift and records cash movements and closing count; Manager reviews reconciliation under Sales > Cash Reconciliation. Returns, customer management, stock count and connected reports remain pending.
+- Sales and purchasing: shared demo checkout, sales ledger, purchase requests/orders, receiving and stock events. Cashier opens/resumes a register shift and records cash movements and closing count; Manager reviews reconciliation under Sales > Cash Reconciliation. Returns & Refunds supports cashier requests, Manager approval/rejection, and simulated refund execution with stock and cash effects. Customer management, stock count and connected reports remain pending.
 
 ## Stack
 
