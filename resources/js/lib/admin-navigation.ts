@@ -28,10 +28,6 @@ export const adminSections = [
             {
                 "label": "POS Registers",
                 "href": "/branches/registers"
-            },
-            {
-                "label": "Register Sessions",
-                "href": "/branches/sessions"
             }
         ]
     },

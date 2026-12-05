@@ -34,7 +34,7 @@ export function AppSidebar() {
     const officer=role==='Inventory Officer';
     const cashier=role==='Cashier';
     const direct:Item[]=admin?[home]:cashier?[home,pos,...sales.items.map(item=>({...item,title:item.href==='/sales'?'My Transactions':item.href==='/returns'?'Returns & Refunds':item.title}))]:[home];
-    const groups=(cashier?[]:officer?[inventory,purchasing,reports]:admin?adminGroups:[sales,inventory,purchasing,reports]).map(group=>({...group,items:group.items.filter(item=>previewIncludes(role,item.href))})).filter(group=>group.items.length);
+    const groups=(cashier?[]:officer?[inventory,purchasing,reports]:admin?adminGroups:[{...sales,items:[...sales.items,{title:'Cash Reconciliation',href:'/branches/sessions',icon:Clock}]},inventory,purchasing,reports]).map(group=>({...group,items:group.items.filter(item=>previewIncludes(role,item.href))})).filter(group=>group.items.length);
     const current=groups.find(group=>group.items.some(item=>isActive(item.href)))?.title;
     const opened=expanded?.role===role&&expanded.path===currentUrl?expanded.group:current;
     const directItem=(item:Item)=><SidebarMenuItem key={item.href}><SidebarMenuButton asChild isActive={isActive(item.href)} tooltip={item.title}><Link href={item.href} aria-current={isActive(item.href)?'page':undefined}><item.icon/><span>{item.title}</span></Link></SidebarMenuButton></SidebarMenuItem>;

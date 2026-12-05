@@ -97,7 +97,7 @@ function Checkout() {
     function decrease(p:Product) {
         setCart(old=>({...old,[p.sku]:Math.max((old[p.sku]||0)-1,0)}));
     }
-    useEffect(()=>{scanner.current?.focus();},[]);
+    useEffect(()=>{if(shift)scanner.current?.focus();},[shift]);
     useEffect(()=>{
         const handler=(e:KeyboardEvent)=>{
             if(e.key==='F2'&&!payment&&!clear&&!heldOpen&&!customerOpen&&!receipt&&!lookup){e.preventDefault();scanner.current?.focus();}
@@ -112,7 +112,7 @@ function Checkout() {
             <main className="mx-auto w-full max-w-[1800px] space-y-3 p-3 md:p-5">
                 <header className="flex flex-wrap items-center justify-between gap-3">
                     <div><div className="mb-1 flex items-center gap-2"><span className="text-xs font-semibold tracking-wide text-primary uppercase">Commerce / Checkout</span><span className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-300">Demo mode</span></div><h1 className="text-2xl font-semibold tracking-tight">Point of sale</h1><p className="mt-1 text-sm text-muted-foreground">Scan items and process customer payments.</p></div>
-                    <div className="flex flex-wrap items-center gap-2"><button type="button" aria-pressed={focused} onClick={()=>setFocused(!focused)} className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-xs hover:bg-accent">{focused?<Minimize size={15}/>:<Maximize size={15}/>} {focused?'Exit cashier mode':'Cashier mode'}</button><Link href="/dashboard" className="rounded-md border bg-card px-3 py-2 text-xs">Back to dashboard</Link><button onClick={()=>setHeldOpen(true)} className="rounded-md border bg-card px-3 py-2 text-xs">Held orders ({held.length})</button><span className="rounded-md border bg-card px-3 py-2 text-xs text-muted-foreground">{shift?'Shift '+String(shift.sessionId).padStart(3,'0'):'No open shift'}</span></div>
+                    <div className="flex flex-wrap items-center gap-2"><button type="button" aria-pressed={focused} onClick={()=>setFocused(!focused)} className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-xs hover:bg-accent">{focused?<Minimize size={15}/>:<Maximize size={15}/>} {focused?'Exit cashier mode':'Cashier mode'}</button><Link href="/dashboard" className="rounded-md border bg-card px-3 py-2 text-xs">Back to dashboard</Link><button disabled={!shift} onClick={()=>setHeldOpen(true)} className="rounded-md border bg-card px-3 py-2 text-xs">Held orders ({held.length})</button><span className="rounded-md border bg-card px-3 py-2 text-xs text-muted-foreground">{shift?'Shift '+String(shift.sessionId).padStart(3,'0'):'No open shift'}</span></div>
                 </header>
                 <CashierShift selection={shift} onChange={setShift} busy={count>0||held.length>0||payment||!!receipt}/>
                 {shift&&<div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_340px]">

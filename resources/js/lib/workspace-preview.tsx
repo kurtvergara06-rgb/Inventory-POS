@@ -8,8 +8,8 @@ const inventoryPaths = ['/products','/categories','/inventory','/stock-movements
 const inventoryAliases = ['/products/units','/products/brands','/stock-movements/in','/stock-movements/out','/stock-movements/transfers','/stock-movements/adjustments','/warehouses/stock','/inventory/expiration'];
 const reports = ['/sales-reports','/inventory-reports','/profit-reports'];
 const rolePaths: Record<PreviewRole, readonly string[]> = {
-    Administrator: ['/team','/team/pending','/team/roles','/team/permissions','/branches','/branches/registers','/branches/sessions','/audit-logs','/audit-logs/accounts','/audit-logs/records','/business-settings','/business-settings/business','/business-settings/pos','/business-settings/inventory','/business-settings/system','/business-settings/tax','/business-settings/payments','/business-settings/receipt','/business-settings/notifications',...reports],
-    Manager: ['/sales','/returns','/customers',...inventoryPaths,...inventoryAliases,'/purchase-requests','/purchase-orders','/suppliers',...reports],
+    Administrator: ['/team','/team/pending','/team/roles','/team/permissions','/branches','/branches/registers','/audit-logs','/audit-logs/accounts','/audit-logs/records','/business-settings','/business-settings/business','/business-settings/pos','/business-settings/inventory','/business-settings/system','/business-settings/tax','/business-settings/payments','/business-settings/receipt','/business-settings/notifications',...reports],
+    Manager: ['/branches/sessions','/sales','/returns','/customers',...inventoryPaths,...inventoryAliases,'/purchase-requests','/purchase-orders','/suppliers',...reports],
     'Inventory Officer': [...inventoryPaths,...inventoryAliases,'/purchase-requests','/receiving','/inventory-reports'],
     Cashier: ['/pos','/sales','/returns','/customers'],
 };
