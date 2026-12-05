@@ -27,7 +27,7 @@ void createInertiaApp({
         return (
             <TooltipProvider delayDuration={0}>
                 {app}
-                <Toaster position="top-right" richColors closeButton />
+                <Toaster />
             </TooltipProvider>
         );
     },

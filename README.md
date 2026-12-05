@@ -21,7 +21,7 @@ Current phase: **UI/UX foundation and interactive demo workflows**. The applicat
 - Header: Notifications, Quick Actions and Help & Shortcuts; appearance in account settings.
 - Sales and purchasing: shared demo checkout, sales ledger, purchase requests/orders, receiving and stock events. Cashier opens/resumes a register shift and records cash movements and closing count; Manager reviews reconciliation under Sales > Cash Reconciliation. Returns & Refunds supports cashier requests, Manager approval/rejection, and simulated refund execution with stock and cash effects. Manager maintains optional customer profiles; POS selection is independent of retail/wholesale pricing. Same-branch cashiers may process approved returns regardless of original cashier. Customer history uses linked sales. New stock movements, transfer dispatch/receipt and approved physical counts post to the shared inventory ledger; warehouse summaries use connected balances. Historical illustrative movements are not replayed. Reports and operational dashboards now derive from connected demo records; profit and historical COGS remain unavailable until reliable historical costing exists.
 
-Create/edit confirmation and top-right save notifications are being standardized during the final UI audit.
+Create/edit confirmation and top-right save notifications are being standardized during the final UI audit. Shared Sonner notifications use neutral light/dark cards, internal dismiss controls and a status-colored four-second progress accent.
 
 ## Stack
 
