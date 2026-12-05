@@ -6,7 +6,7 @@ Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'logi
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
-    Route::inertia('business-operations', 'business-operations')->name('business.operations');
+    Route::redirect('business-operations', '/dashboard')->name('business.operations');
     Route::inertia('team/pending', 'team', ['title' => 'Pending Requests', 'path' => '/team/pending'])->name('preview.team.pending');
     Route::inertia('team/roles', 'team', ['title' => 'Roles & Permissions', 'path' => '/team/roles'])->name('preview.team.roles');
     Route::redirect('team/permissions', '/team/roles')->name('preview.team.permissions');
