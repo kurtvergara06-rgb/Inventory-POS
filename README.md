@@ -68,3 +68,5 @@ Shared authenticated layouts display page-shaped shimmer placeholders during gen
 Skeleton shimmer uses a high-contrast moving highlight in both themes with a reduced-motion fallback.
 
 Role dashboards include governance distribution and branch monitoring, manager operational queues and known-cost stock estimate, inventory alerts and deliveries, and cashier shift/payment summaries. Audit activity remains explicitly illustrative.
+
+Inventory Officer overview includes warehouse-scoped KPIs, inventory health, seven-day posted movement chart and compact receiving and stock alerts.

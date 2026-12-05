@@ -1,3 +1,4 @@
+import InventoryDashboard from '@/components/inventory-dashboard';
 import KpiGrid from '@/components/kpi-grid';
 import type { KpiMetric } from '@/components/kpi-grid';
 import { Head, Link } from '@inertiajs/react';
@@ -10,6 +11,10 @@ import { reportDate } from '@/lib/connected-reports';
 import type { PreviewRole } from '@/lib/workspace-preview';
 
 export default function RoleDashboard({role}:{role: PreviewRole}) {
+    return role==='Inventory Officer'?<InventoryDashboard/>:<ExistingRoleDashboard role={role}/>;
+}
+
+function ExistingRoleDashboard({role}:{role: PreviewRole}) {
     const cashier=role==='Cashier';
     const data=reportData(),shift=cashier?cashierOverview():null;
     const sales=shift?data.sales.filter(s=>s.sessionId===shift.session.id&&s.cashierId===shift.cashier.id):[];
