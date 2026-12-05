@@ -22,6 +22,7 @@ function nextSku(records:Product[]) {
 export default function ProductForm({product,records,categories,attributes,onCreateAttribute,onCancel,onSave}:Props) {
  const validation=useFieldValidation();
  const [confirmDiscard,setConfirmDiscard]=useState(false);
+ const [pendingSave,setPendingSave]=useState<Product|null>(null);
     const [draft,setDraft]=useState({
         name:product?.name??'',sku:product?.sku??nextSku(records),barcode:product?.barcode??'',description:product?.description??'',category:product?.category??categories[0]??'',brand:product?.brand??'',unit:product?.unit??'Piece',active:product?.active??true,
         reorder:String(product?.reorderLevel??10),supplier:product?.supplier??'',batch:product?.batchTracking??false,expiry:product?.expirationTracking??false,photo:product?.photo,
@@ -43,7 +44,7 @@ export default function ProductForm({product,records,categories,attributes,onCre
         if(others.some(p=>p.sku.toUpperCase()===sku))return validation.fail({sku:'This SKU already exists.'});
         if(barcode&&others.some(p=>p.barcode===barcode))return validation.fail({barcode:'This barcode already exists.'});
         if(!draft.reorder.trim()||!Number.isSafeInteger(Number(draft.reorder))||Number(draft.reorder)<0)return validation.fail({reorder:'Enter a nonnegative whole quantity.'});
-        onSave({...product,sku,name:draft.name.trim(),barcode,description:draft.description.trim(),category:draft.category,brand:draft.brand.trim(),unit:draft.unit,active:draft.active,price:product?.price??0,cost:product?.cost,wholesalePrice:product?.wholesalePrice,wholesaleMinimum:product?.wholesaleMinimum,reorderLevel:Number(draft.reorder),supplier:draft.supplier.trim(),batchTracking:draft.batch,expirationTracking:draft.expiry,photo:draft.photo===undefined&&product&&sku!==product.sku?null:draft.photo,stock:product?.stock??0,warehouse:product?.warehouse??'Unassigned'});
+        setPendingSave({...product,sku,name:draft.name.trim(),barcode,description:draft.description.trim(),category:draft.category,brand:draft.brand.trim(),unit:draft.unit,active:draft.active,price:product?.price??0,cost:product?.cost,wholesalePrice:product?.wholesalePrice,wholesaleMinimum:product?.wholesaleMinimum,reorderLevel:Number(draft.reorder),supplier:draft.supplier.trim(),batchTracking:draft.batch,expirationTracking:draft.expiry,photo:draft.photo===undefined&&product&&sku!==product.sku?null:draft.photo,stock:product?.stock??0,warehouse:product?.warehouse??'Unassigned'});
     }
     function upload(file:File|undefined) {
         if(!file)return;
@@ -68,5 +69,5 @@ export default function ProductForm({product,records,categories,attributes,onCre
             </div>
             <footer className="shrink-0 space-y-2 border-t bg-background px-5 py-3">{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}<div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={()=>setConfirmDiscard(true)}>Cancel</Button><Button type="submit" disabled={reading}>{reading?'Reading image…':product?'Save preview changes':'Create preview product'}</Button></div></footer>
         </form>
-    <ConfirmationDialog open={confirmDiscard} title="Discard product changes?" description="Your unsaved form changes will be lost." onCancel={()=>setConfirmDiscard(false)} onConfirm={onCancel}/></DialogContent></Dialog>;
+    <ConfirmationDialog tone="positive" open={pendingSave!==null} title={!!product?'Confirm product changes?':'Confirm product creation?'} description={pendingSave?'Save '+pendingSave.name+' to the demo records?':'Review the record before saving.'} cancelLabel="Keep editing" confirmLabel="Confirm & save" onCancel={()=>setPendingSave(null)} onConfirm={()=>{if(!pendingSave)return;const value=pendingSave;setPendingSave(null);try{onSave(value);}catch(e){setError(e instanceof Error?e.message:'Unable to save record.');}}}/><ConfirmationDialog open={confirmDiscard} title="Discard product changes?" description="Your unsaved form changes will be lost." onCancel={()=>setConfirmDiscard(false)} onConfirm={onCancel}/></DialogContent></Dialog>;
 }

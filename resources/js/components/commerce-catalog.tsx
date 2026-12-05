@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import TableRowActions from '@/components/table-row-actions';
 import DetailsDialog, { DetailsSection, DetailsGrid, DetailsStatus } from '@/components/details-dialog';
 import { AttributeManager, attributeLabels, attributeIcons } from '@/components/catalog-attributes';
@@ -28,7 +29,7 @@ function Catalog({inventory,canManage,canPrice}:{inventory:boolean;canManage:boo
     const [records,setRecords] = useState(()=>inventory?loadWarehouseCatalog():loadCatalog());
     const [attributes,setAttributes]=useState<Attributes>(()=>({category:[...new Set(records.map(p=>p.category))],unit:[...new Set(['Piece','Pack','Box','Case','Kilogram','Liter',...records.map(p=>p.unit||'Piece')])],brand:[...new Set(records.flatMap(p=>p.brand?[p.brand]:[]))]}));
     const [pricing,setPricing]=useState<Product|null>(null),[notice,setNotice]=useState('');
-    function persistRecords(next:Product[]){try{saveCatalog(next);setRecords(next);setNotice('Catalog saved in this browser session.');return true;}catch{setNotice('Unable to save catalog in browser storage.');return false;}}
+    function persistRecords(next:Product[],message='Catalog changes saved successfully.'){try{saveCatalog(next);setRecords(next);setNotice('');toast.success(message,{description:'Saved in this demo browser session.'});return true;}catch{setNotice('Unable to save catalog in browser storage.');toast.error('Unable to save catalog.');return false;}}
     const [managing,setManaging]=useState<AttributeKind|null>(()=>{const value=typeof window==='undefined'?null:new URLSearchParams(window.location.search).get('catalog');return value==='category'||value==='unit'||value==='brand'?value:null;});
     const [brand,setBrand]=useState('All brands');
     const [unit,setUnit]=useState('All units');
@@ -99,9 +100,9 @@ function Catalog({inventory,canManage,canPrice}:{inventory:boolean;canManage:boo
  <DetailsSection title="Description"><p className="whitespace-pre-wrap break-words text-sm">{selected.description||'—'}</p></DetailsSection></>}
  </DetailsDialog>
             {notice&&<p role="status" className="text-sm text-primary">{notice}</p>}
-            {canPrice&&pricing&&<ProductPricingForm key={pricing.sku} product={pricing} onClose={()=>setPricing(null)} onSave={changes=>{if(!canPrice)return;const latest=loadCatalog();if(!latest.some(p=>p.sku===pricing.sku)){setNotice('Product no longer exists.');return;}if(persistRecords(latest.map(p=>p.sku===pricing.sku?{...p,...changes}:p)))setPricing(null);}}/>}
+            {canPrice&&pricing&&<ProductPricingForm key={pricing.sku} product={pricing} onClose={()=>setPricing(null)} onSave={changes=>{if(!canPrice)return;const latest=loadCatalog();if(!latest.some(p=>p.sku===pricing.sku)){setNotice('Product no longer exists.');return;}if(persistRecords(latest.map(p=>p.sku===pricing.sku?{...p,...changes}:p),'Pricing updated successfully.'))setPricing(null);}}/>}
             {canManage&&managing&&<AttributeManager key={managing} kind={managing} values={attributes[managing]} onClose={()=>setManaging(null)} onSave={(name,previous)=>saveAttribute(managing,name,previous)}/>}
-            {canManage&&adding&&<ProductForm product={editing??undefined} records={records} categories={categories} attributes={attributes} onCreateAttribute={(kind,name)=>saveAttribute(kind,name)} onCancel={()=>{setAdding(false);setEditing(null)}} onSave={product=>{if(!canManage)return;const latest=loadCatalog();if(!persistRecords(editing?latest.map(p=>p.sku===editing.sku?{...product,price:p.price,cost:p.cost,wholesalePrice:p.wholesalePrice,wholesaleMinimum:p.wholesaleMinimum,pricingHistory:p.pricingHistory}:p):[...latest,product]))return;setSearch('');setCategory('All categories');setAvailability('All statuses');setBrand('All brands');setUnit('All units');if(!editing)setPage(Math.ceil((records.length+1)/pageSize));setAdding(false);setEditing(null)}}/>}
+            {canManage&&adding&&<ProductForm product={editing??undefined} records={records} categories={categories} attributes={attributes} onCreateAttribute={(kind,name)=>saveAttribute(kind,name)} onCancel={()=>{setAdding(false);setEditing(null)}} onSave={product=>{if(!canManage)return;const latest=loadCatalog();if(!persistRecords(editing?latest.map(p=>p.sku===editing.sku?{...product,price:p.price,cost:p.cost,wholesalePrice:p.wholesalePrice,wholesaleMinimum:p.wholesaleMinimum,pricingHistory:p.pricingHistory}:p):[...latest,product],editing?'Product updated successfully.':'Product added successfully.'))return;setSearch('');setCategory('All categories');setAvailability('All statuses');setBrand('All brands');setUnit('All units');if(!editing)setPage(Math.ceil((records.length+1)/pageSize));setAdding(false);setEditing(null)}}/>}
         </>
     );
 }
