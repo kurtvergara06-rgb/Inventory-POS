@@ -1,3 +1,4 @@
+import { customerSnapshot } from './customers-demo';
 import { branchWrite, checkoutShift, loadBranches } from './branch-demo';
 import { readDemo, writeDemo } from './connected-demo';
 import { loadBaseCatalog, sellable } from './demo-catalog';
@@ -6,7 +7,7 @@ import type { StockEntry } from './inventory-demo';
 import { previewData } from './module-demo-data';
 
 export type SaleLine = {sku:string;name:string;quantity:number;unitCents:number;grossCents:number;discountCents:number;netCents:number};
-export type Sale = {id:string;sessionId?:number;cashierId?:number;registerId?:number;registerCode?:string;branchId?:number;date:string|null;cashier:string|null;branch:string|null;customer:string;method:string;pricing:string|null;status:'Completed'|'Voided';totalCents:number;subtotalCents:number|null;discountCents:number|null;receivedCents:number|null;changeCents:number|null;lines:SaleLine[]|null;source:'legacy'|'checkout';paymentReference?:string;paymentVerifiedAt?:string};
+export type Sale = {id:string;customerId?:string|null;customerType?:'Retail'|'Wholesale'|null;sessionId?:number;cashierId?:number;registerId?:number;registerCode?:string;branchId?:number;date:string|null;cashier:string|null;branch:string|null;customer:string;method:string;pricing:string|null;status:'Completed'|'Voided';totalCents:number;subtotalCents:number|null;discountCents:number|null;receivedCents:number|null;changeCents:number|null;lines:SaleLine[]|null;source:'legacy'|'checkout';paymentReference?:string;paymentVerifiedAt?:string};
 const key='commerce-sales-demo-v1';
 const legacy:Sale[]=previewData['/sales'].rows.map(r=>({id:String(r[0]),customer:String(r[1]),method:String(r[2]),totalCents:Math.round(Number(r[3])*100),status:r[4]==='Voided'?'Voided':'Completed',date:null,cashier:null,branch:null,pricing:null,subtotalCents:null,discountCents:null,receivedCents:null,changeCents:null,lines:null,source:'legacy'}));
 export function loadSales():Sale[]{
@@ -37,6 +38,8 @@ export function paymentReferenceError(method:string,value:string,verified:boolea
  return '';
 }
 export function recordSale(sale:Sale){
+ const customer=customerSnapshot(sale.customerId??null);
+ if(sale.customer!==customer.customer||sale.customerType!==customer.customerType)throw new Error('Customer selection changed. Select the customer again.');
  const records=loadSales();
  if(records.some(r=>r.id===sale.id))throw new Error('Sale already recorded.');
  if(sale.source!=='checkout'||sale.status!=='Completed'||!sale.lines?.length||sale.totalCents<0||!Number.isSafeInteger(sale.totalCents)||sale.lines.some(l=>!Number.isSafeInteger(l.quantity)||l.quantity<=0||!Number.isSafeInteger(l.unitCents)||l.unitCents<0||l.grossCents!==l.quantity*l.unitCents||l.discountCents<0||l.netCents!==l.grossCents-l.discountCents||l.netCents<0)||sale.lines.reduce((s,l)=>s+l.netCents,0)!==sale.totalCents)throw new Error('Invalid sale totals.');
