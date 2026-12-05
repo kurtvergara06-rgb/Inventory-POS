@@ -1,3 +1,4 @@
+import NavigationSkeleton from '@/components/navigation-skeleton';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
@@ -21,7 +22,7 @@ function WorkspaceLayout({children,breadcrumbs=[]}:AppLayoutProps) {
         {!hideChrome&&<AppSidebar/>}
         <AppContent key="workspace-content" variant="sidebar" className="min-w-0 overflow-x-clip">
             {!hideChrome&&<AppSidebarHeader breadcrumbs={breadcrumbs}/>}
-            <div key="workspace-page" className="min-w-0">{allowed?children:<main className="space-y-3 p-6"><Head title="Workspace unavailable"/><h1 className="text-xl font-semibold">Workspace unavailable</h1><p className="text-sm text-muted-foreground">This module is not available in the selected role preview.</p><Link href="/dashboard" className="inline-flex rounded-md border bg-card px-3 py-2 text-sm hover:bg-accent">Back to dashboard</Link></main>}</div>
+            <NavigationSkeleton disabled={isPos}><div key="workspace-page" className="min-w-0">{allowed?children:<main className="space-y-3 p-6"><Head title="Workspace unavailable"/><h1 className="text-xl font-semibold">Workspace unavailable</h1><p className="text-sm text-muted-foreground">This module is not available in the selected role preview.</p><Link href="/dashboard" className="inline-flex rounded-md border bg-card px-3 py-2 text-sm hover:bg-accent">Back to dashboard</Link></main>}</div></NavigationSkeleton>
         </AppContent>
     </AppShell>;
 }

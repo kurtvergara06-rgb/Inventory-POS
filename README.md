@@ -62,3 +62,5 @@ Run PHP tests only against a verified isolated test database. Use php artisan op
 See [AGENTS.md](AGENTS.md) for detailed rules and design standards.
 
 Receiving uses pending-delivery and history tabs with row-level receiving, confirmation and committed-save notifications.
+
+Shared authenticated layouts display page-shaped shimmer placeholders during genuine cross-page GET navigation (instant visits skip the skeleton). Sidebar/header and pending page state are retained; active POS is not replaced. Product images show placeholders until loading finishes. No artificial loading delay.
