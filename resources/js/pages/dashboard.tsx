@@ -10,7 +10,10 @@ import AdminDashboard from '@/components/admin-dashboard';
 import RoleDashboard from '@/components/role-dashboard';
 import { dashboard } from '@/routes';
 
-import {reportData,reportDate,salesTotals,money} from '@/lib/connected-reports';
+import {load as loadPurchasing} from '@/lib/purchasing-demo';
+import {loadCounts} from '@/lib/stock-count-demo';
+import {loadBranches} from '@/lib/branch-demo';
+import {reportData,reportDate,salesTotals,money,sum} from '@/lib/connected-reports';
 
 function BusinessDashboard() {
     const panel = useRef<HTMLDivElement>(null);
@@ -24,6 +27,10 @@ function BusinessDashboard() {
     const now=new Date(),end=new Date(now),start=new Date(now);start.setDate(now.getDate()-(period==='current'?6:13));if(period==='prior')end.setDate(now.getDate()-7);
     const t=salesTotals(records,reportDate(start.toISOString()),reportDate(end.toISOString()));
     const products=records.products.filter(p=>p.active!==false);
+    const purchases=loadPurchasing(),sessions=loadBranches().sessions;
+    const attention=[{label:'Purchase requests',count:purchases.requests.filter(r=>r.status==='Pending approval').length,href:'/purchase-requests'},{label:'Purchase orders',count:purchases.orders.filter(o=>!o.approved).length,href:'/purchase-orders'},{label:'Stock counts',count:loadCounts().filter(c=>c.status==='Pending approval').length,href:'/stock-count'},{label:'Cash reconciliation',count:sessions.filter(s=>s.closedAt&&!s.reviewedAt).length,href:'/branches/sessions'}];
+    const knownStock=records.stock.filter(p=>p.costCents!==null),unknownStock=records.stock.filter(p=>p.stock>0&&p.costCents===null).length;
+    const estimate=sum(knownStock,p=>p.stock*(p.costCents??0));
     const metrics:KpiMetric[]=[{label:'Net sales',value:money(t.net),detail:'Selected seven-day period',icon:Wallet,tone:t.net<0?'danger':'positive'},{label:'Transactions',value:t.sales.length,detail:'Completed checkouts',icon:ShoppingCart,tone:'info'},{label:'Active products',value:products.length,detail:'Current catalog',icon:Package,tone:'structure'},{label:'Low stock',value:products.filter(p=>p.stock<=(p.reorderLevel??10)).length,detail:'At or below reorder level',icon:CircleAlert,tone:'warning'}];
     const data=Array.from({length:7},(_,i)=>{const date=new Date(start);date.setDate(start.getDate()+i);const day=reportDate(date.toISOString());return {day,sales:salesTotals(records,day,day).net/100};});
     const stock=[{name:'In stock',count:products.filter(p=>p.stock>(p.reorderLevel??10)).length,color:'#059669'},{name:'Low stock',count:products.filter(p=>p.stock>0&&p.stock<=(p.reorderLevel??10)).length,color:'#f59e0b'},{name:'Out of stock',count:products.filter(p=>p.stock===0).length,color:'#f87171'}];
@@ -49,6 +56,7 @@ function BusinessDashboard() {
                     <article className="min-w-0 overflow-hidden rounded-lg border bg-card"><div className="border-b px-4 py-3"><h2 className="text-sm font-semibold">Recent transactions</h2><p className="mt-1 text-xs text-muted-foreground">Recorded demo checkouts — no actual payments</p></div><div className="overflow-x-auto"><table className="w-full min-w-[520px] text-left text-xs"><thead className="bg-muted/40 text-muted-foreground"><tr>{['Reference','Customer','Time','Payment','Amount'].map(label=><th key={label} scope="col" className="px-4 py-2.5 font-medium">{label}</th>)}</tr></thead><tbody>{transactions.map(t=><tr key={t.id} className="border-t"><td className="px-4 py-3 font-medium">{t.id}</td><td className="px-4 py-3">{t.customer}</td><td className="px-4 py-3 text-muted-foreground">{t.time}</td><td className="px-4 py-3">{t.payment}</td><td className="px-4 py-3 font-medium tabular-nums">{t.amount}</td></tr>)}{!transactions.length&&<tr><td colSpan={5} className="p-6 text-center text-muted-foreground">No completed checkouts yet.</td></tr>}</tbody></table></div></article>
                     <article className="rounded-lg border bg-card p-4"><h2 className="mb-3 text-sm font-semibold">Quick actions</h2>{[{label:'Browse products',href:'/products',Icon:Package},{label:'Review inventory',href:'/inventory',Icon:Boxes},{label:'Purchase requests',href:'/purchase-requests',Icon:ClipboardList}].map(({label,href,Icon})=><Link key={href} href={href} className="mb-2 flex items-center gap-3 rounded-md border px-3 py-2.5 text-xs font-medium hover:bg-accent"><Icon size={16} className="text-primary"/><span className="flex-1">{label}</span><ArrowUpRight size={13} className="text-muted-foreground"/></Link>)}</article>
                 </section>
+                <section className="grid gap-3 xl:grid-cols-2"><article className="rounded-xl border bg-card p-4"><h2 className="text-sm font-semibold">Pending operational reviews</h2><p className="mt-1 text-xs text-muted-foreground">Current demo queues, including sample requests</p><div className="mt-3 divide-y">{attention.map(a=><Link key={a.href} href={a.href} className="flex items-center gap-2 py-3 text-sm hover:text-primary"><span className="flex-1">{a.label}</span><span className="font-semibold tabular-nums">{a.count}</span><ArrowUpRight size={14}/></Link>)}</div></article><article className="rounded-xl border bg-card p-4"><h2 className="text-sm font-semibold">Inventory value estimate</h2><p className="mt-1 text-xs text-muted-foreground">Current configured cost only, not historical acquisition cost</p><p className="mt-4 text-2xl font-semibold tabular-nums">{knownStock.length?money(estimate):'Unavailable'}</p><p className="mt-2 text-sm text-muted-foreground">{unknownStock} stocked warehouse-product rows without known cost</p><p className="mt-2 text-xs text-muted-foreground">Gross profit and margin unavailable until reliable COGS exists.</p><Link href="/inventory-reports" className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-primary">Inventory reports<ArrowUpRight size={14}/></Link></article></section>
                 <p className="text-xs text-muted-foreground">Connected demo records only. Historical illustrative sales are excluded; no real payments or database persistence.</p>
             </main>
         </>
