@@ -10,7 +10,7 @@ import ConfirmationDialog from '@/components/confirmation-dialog';
 import { Head, Link } from '@inertiajs/react';
 import { Barcode, CreditCard, Minus, Plus, Receipt, Search, UserRound, Trash2, Wallet, X, Maximize, Minimize } from 'lucide-react';
 import { loadCheckoutCatalog } from '@/lib/demo-catalog';
-import { branchWarehouseNames } from '@/lib/warehouse-demo';
+import { sellingWarehouse } from '@/lib/warehouse-demo';
 import ProductPhoto from '@/components/product-photo';
 import { previewIncludes, useWorkspacePreview } from '@/lib/workspace-preview';
 import { useCashierFocus } from '@/lib/cashier-focus';
@@ -36,10 +36,11 @@ function Checkout() {
             setQuery('');
             return;
         }
-        const { branch } = checkoutShift(loadBranches(), selection.sessionId, selection.cashierId);
-        setProducts(loadCheckoutCatalog(branchWarehouseNames(branch.id, true)));
+        const { branch, register, session } = checkoutShift(loadBranches(), selection.sessionId, selection.cashierId);
+        const warehouse = sellingWarehouse(branch.id, session.sellingWarehouseId ?? register.sellingWarehouseId);
+        setProducts(warehouse ? loadCheckoutCatalog(new Set([warehouse.name])) : []);
         setShift(selection);
-        setNotice('');
+        setNotice(warehouse ? '' : 'The shift has no active selling warehouse. Close it and ask an Administrator to configure the register.');
     }
     const {focused,setFocused}=useCashierFocus();
     const scanner = useRef<HTMLInputElement>(null);
@@ -101,10 +102,11 @@ function Checkout() {
             const id='SAL-DEMO-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
             if(!shift)throw new Error('Open a register shift first.');
             const context=checkoutShift(loadBranches(),shift.sessionId,shift.cashierId);
+            const warehouse = sellingWarehouse(context.branch.id, context.session.sellingWarehouseId ?? context.register.sellingWarehouseId);
             const sale:Sale={id,date:new Date().toISOString(),sessionId:shift.sessionId,cashierId:shift.cashierId,registerId:context.register.id,registerCode:context.register.code,branchId:context.branch.id,cashier:context.cashier.name,branch:context.branch.name,...customerSnapshot(customerId),method,pricing,status:'Completed',source:'checkout',paymentReference:method==='Cash'?undefined:reference.trim().toUpperCase(),paymentVerifiedAt:method==='Cash'?undefined:new Date().toISOString(),totalCents,subtotalCents:Math.round(subtotal*100),discountCents:Math.round(discountAmount*100),receivedCents:received,changeCents:received===null?null:received-totalCents,lines:allocateDiscount(lines.map(p=>({sku:p.sku,name:p.name,quantity:cart[p.sku],unitCents:Math.round(unitPrice(p)*100),grossCents:Math.round(unitPrice(p)*100)*cart[p.sku]})),Math.round(discountAmount*100))};
             recordSale(sale);
             setReceipt(sale);
-            setCart({});setCustomerId(null);setPricing('Retail');setQuery('');setPayment(false);setNotice('Demo sale recorded: '+id);setProducts(loadCheckoutCatalog(branchWarehouseNames(context.branch.id, true)));
+            setCart({});setCustomerId(null);setPricing('Retail');setQuery('');setPayment(false);setNotice('Demo sale recorded: '+id);setProducts(warehouse ? loadCheckoutCatalog(new Set([warehouse.name])) : []);
         }catch(error){console.error('Demo sale completion failed:',error);setPaymentError((error instanceof Error?error.message:'Could not save demo sale.')+' Your cart has been retained.');completing.current=false;}
     }
     const visible = products.filter(p=>(p.name+' '+p.sku+' '+(p.barcode??'')).toLowerCase().includes(lookupQuery.trim().toLowerCase()));

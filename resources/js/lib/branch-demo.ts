@@ -3,7 +3,7 @@ import type { Account } from '@/lib/team-account';
 export type Branch={id:number;code:string;name:string;address:string;phone:string;email:string;managerId:number|null;status:'Active'|'Inactive';opening:string;closing:string;main:boolean};
 export type Register={id:number;code:string;name:string;branchId:number;sellingWarehouseId?:number;cashierId:number|null;status:'Active'|'Inactive';description?:string;allowCashMovements?:boolean};
 export type CashMovement={kind:'Cash in'|'Cash out'|'Sample cash sale'|'POS cash sale'|'POS cash refund';amount:number;reason:string;at:string};
-export type RegisterSession={id:number;branchId?:number;branchName?:string;registerCode?:string;registerId:number;cashierId:number;cashierName:string;openedAt:string;opening:number;openingRemarks?:string;closingRemarks?:string;reviewRemarks?:string;reviewedBy?:string;movements:CashMovement[];closedAt?:string;counted?:number;reviewedAt?:string};
+export type RegisterSession={id:number;branchId?:number;branchName?:string;registerCode?:string;sellingWarehouseId?:number;registerId:number;cashierId:number;cashierName:string;openedAt:string;opening:number;openingRemarks?:string;closingRemarks?:string;reviewRemarks?:string;reviewedBy?:string;movements:CashMovement[];closedAt?:string;counted?:number;reviewedAt?:string};
 export type BranchDemo={branches:Branch[];registers:Register[];sessions:RegisterSession[]};
 export const expectedCash=(s:RegisterSession)=>s.opening+s.movements.reduce((total,m)=>total+((m.kind==='Cash out'||m.kind==='POS cash refund')?-m.amount:m.amount),0);
 export const openSession=(data:BranchDemo,id:number)=>data.sessions.find(s=>s.registerId===id&&!s.closedAt);

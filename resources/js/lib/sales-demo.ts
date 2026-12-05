@@ -4,7 +4,7 @@ import { readDemo, writeDemo } from './connected-demo';
 import { loadBaseCatalog, sellable } from './demo-catalog';
 import { balances, stockWrite } from './inventory-demo';
 import type { StockEntry } from './inventory-demo';
-import { branchWarehouseNames } from './warehouse-demo';
+import { sellingWarehouse } from './warehouse-demo';
 import { previewData } from './module-demo-data';
 
 export type SaleLine = {sku:string;name:string;quantity:number;unitCents:number;grossCents:number;discountCents:number;netCents:number};
@@ -58,8 +58,9 @@ export function recordSale(sale:Sale){
  const branchData=loadBranches();
  const shift=checkoutShift(branchData,sale.sessionId,sale.cashierId);
  if(sale.registerId!==shift.register.id||sale.branchId!==shift.branch.id||sale.registerCode!==shift.register.code||sale.cashier!==shift.cashier.name||sale.branch!==shift.branch.name)throw new Error('Register shift attribution changed.');
- const nextSession={...shift.session,branchId:shift.branch.id,branchName:shift.branch.name,registerCode:shift.register.code,movements:sale.method==='Cash'&&sale.totalCents>0?[...shift.session.movements,{kind:'POS cash sale' as const,amount:sale.totalCents,reason:sale.id,at:sale.date??new Date().toISOString()}]:shift.session.movements};
- const allowedWarehouses=branchWarehouseNames(shift.branch.id, true);
+ const warehouse = sellingWarehouse(shift.branch.id, shift.session.sellingWarehouseId ?? shift.register.sellingWarehouseId);
+ if (!warehouse) throw new Error('The register shift requires an active selling warehouse in its branch.');
+ const nextSession={...shift.session,sellingWarehouseId:warehouse.id,branchId:shift.branch.id,branchName:shift.branch.name,registerCode:shift.register.code,movements:sale.method==='Cash'&&sale.totalCents>0?[...shift.session.movements,{kind:'POS cash sale' as const,amount:sale.totalCents,reason:sale.id,at:sale.date??new Date().toISOString()}]:shift.session.movements};
  const catalog=loadBaseCatalog(),events:StockEntry[]=[];
  const requested=new Map<string,number>();
  for(const line of sale.lines)requested.set(line.sku,(requested.get(line.sku)??0)+line.quantity);
@@ -67,7 +68,7 @@ export function recordSale(sale:Sale){
   const p=catalog.find(p=>p.sku===sku);
   if(!p||!sellable(p))throw new Error('Product is not available for sale.');
   let left=quantity;
-  for(const b of balances(p).filter(b=>allowedWarehouses.has(b.warehouse))){
+  for(const b of balances(p).filter(b=>b.warehouse===warehouse.name)){
    const take=Math.min(left,Math.max(0,b.stock));
    if(take>0)events.push({reference:sale.id,sku,warehouse:b.warehouse,quantity:-take,at:sale.date??new Date().toISOString(),kind:'POS sale'});
    left-=take;

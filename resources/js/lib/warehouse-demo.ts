@@ -21,3 +21,13 @@ export function branchWarehouseNames(branchId: number, activeOnly = false): Set<
         .filter(warehouse => warehouse.branchId === branchId && (!activeOnly || warehouse.status === 'Active'))
         .map(warehouse => warehouse.name));
 }
+
+export function activeBranchWarehouses(branchId: number): Warehouse[] {
+    return loadWarehouses().filter(warehouse => warehouse.branchId === branchId && warehouse.status === 'Active');
+}
+
+export function sellingWarehouse(branchId: number, warehouseId?: number): Warehouse | undefined {
+    const warehouses = activeBranchWarehouses(branchId);
+    if (warehouseId !== undefined) return warehouses.find(warehouse => warehouse.id === warehouseId);
+    return warehouses.length === 1 ? warehouses[0] : undefined;
+}
