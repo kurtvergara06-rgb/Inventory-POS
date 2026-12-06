@@ -1,67 +1,67 @@
 # Free private staging only. No paid services or persistent disks.
 services:
-  - type: web
-    name: inventory-pos-staging
-    runtime: docker
-    repo: https://github.com/kurtvergara06-rgb/Inventory-POS
-    branch: main
-    region: singapore
-    plan: free
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    autoDeployTrigger: "off"
-    healthCheckPath: /up
-    envVars:
-      - key: APP_NAME
-        value: Precision Commerce Staging
-      - key: APP_ENV
-        value: production
-      - key: APP_DEBUG
-        value: "false"
-      - key: APP_KEY
-        generateValue: true
-      - key: DB_CONNECTION
-        value: pgsql
-      - key: DB_URL
-        fromDatabase:
-          name: inventory-pos-staging-db
-          property: connectionString
-      - key: LOG_CHANNEL
-        value: stderr
-      - key: LOG_LEVEL
-        value: warning
-      - key: CACHE_STORE
-        value: database
-      - key: SESSION_DRIVER
-        value: database
-      - key: SESSION_SECURE_COOKIE
-        value: "true"
-      - key: QUEUE_CONNECTION
-        value: sync
-      - key: RUN_STARTUP_MIGRATIONS
-        value: "true"
-      - key: BOOTSTRAP_ADMIN_EMAIL
-        sync: false
-      - key: STAGING_ACCESS_ENABLED
-        value: "true"
-      - key: STAGING_ACCESS_USERNAME
-        value: staging
-      - key: STAGING_ACCESS_PASSWORD
-        generateValue: true
-      - key: MAIL_MAILER
-        value: smtp
-      - key: MAIL_URL
-        sync: false
-      - key: MAIL_FROM_ADDRESS
-        sync: false
-      - key: MAIL_FROM_NAME
-        value: Precision Commerce Staging
+    - type: web
+      name: inventory-pos-staging
+      runtime: docker
+      repo: https://github.com/kurtvergara06-rgb/Inventory-POS
+      branch: main
+      region: singapore
+      plan: free
+      dockerfilePath: ./Dockerfile
+      dockerContext: .
+      autoDeployTrigger: 'off'
+      healthCheckPath: /up
+      envVars:
+          - key: APP_NAME
+            value: Precision Commerce Staging
+          - key: APP_ENV
+            value: production
+          - key: APP_DEBUG
+            value: 'false'
+          - key: APP_KEY
+            generateValue: true
+          - key: DB_CONNECTION
+            value: pgsql
+          - key: DB_URL
+            fromDatabase:
+                name: inventory-pos-staging-db
+                property: connectionString
+          - key: LOG_CHANNEL
+            value: stderr
+          - key: LOG_LEVEL
+            value: warning
+          - key: CACHE_STORE
+            value: database
+          - key: SESSION_DRIVER
+            value: database
+          - key: SESSION_SECURE_COOKIE
+            value: 'true'
+          - key: QUEUE_CONNECTION
+            value: sync
+          - key: RUN_STARTUP_MIGRATIONS
+            value: 'true'
+          - key: BOOTSTRAP_ADMIN_EMAIL
+            sync: false
+          - key: STAGING_ACCESS_ENABLED
+            value: 'true'
+          - key: STAGING_ACCESS_USERNAME
+            value: staging
+          - key: STAGING_ACCESS_PASSWORD
+            generateValue: true
+          - key: MAIL_MAILER
+            value: smtp
+          - key: MAIL_URL
+            sync: false
+          - key: MAIL_FROM_ADDRESS
+            sync: false
+          - key: MAIL_FROM_NAME
+            value: Precision Commerce Staging
 
 databases:
-  - name: inventory-pos-staging-db
-    databaseName: inventory_pos_staging
-    user: inventory_pos
-    region: singapore
-    plan: free
-    postgresMajorVersion: "17"
-    ipAllowList: []
+    - name: inventory-pos-staging-db
+      databaseName: inventory_pos_staging
+      user: inventory_pos
+      region: singapore
+      plan: free
+      postgresMajorVersion: '17'
+      ipAllowList: []

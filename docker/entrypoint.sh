@@ -25,7 +25,8 @@ if [ "${STAGING_ACCESS_ENABLED:-false}" = "true" ]; then
     AuthName "Private staging"
     AuthUserFile /etc/apache2/staging.htpasswd
     <RequireAny>
-        Require expr "%{REQUEST_URI} == '/up'"
+        # THE_REQUEST survives Laravel's internal rewrite to index.php.
+        Require expr "%{THE_REQUEST} =~ m#^(GET|HEAD) /up HTTP/[0-9.]+$#"
         Require valid-user
     </RequireAny>
 </Location>
