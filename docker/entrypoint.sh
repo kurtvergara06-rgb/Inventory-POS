@@ -41,6 +41,9 @@ php artisan config:cache
 if [ "${RUN_STARTUP_MIGRATIONS:-false}" = "true" ]; then
     sh docker/release.sh
 fi
+if [ "${STAGING_TEST_ACCOUNTS_ENABLED:-false}" = "true" ]; then
+    php artisan workspace:provision-test-accounts --no-interaction
+fi
 if [ -n "${BOOTSTRAP_ADMIN_EMAIL:-}" ]; then
     php artisan workspace:bootstrap-admin "$BOOTSTRAP_ADMIN_EMAIL" --when-ready --no-interaction
 fi

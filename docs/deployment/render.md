@@ -52,3 +52,11 @@ GitHub Actions `.github/workflows/tests.yml` runs on pushes to main and feature/
 Render's GitHub installation must include `kurtvergara06-rgb/Inventory-POS` in its allowed repositories. In the web service Settings, select this repository through **Source → Edit → Git Provider**, keep branch **main** and runtime **Docker**, and retain **After CI Checks Pass**. A public repository URL alone does not provide the connected-provider events needed for automatic deployment. Preserve existing repository selections when configuring GitHub access; do not disconnect other projects.
 
 Verify delivery by checking that a new main commit passes GitHub Actions and creates an automatic Render deploy for the same commit. A saved auto-deploy option alone does not prove that the GitHub integration is connected.
+
+## Explicit staging test accounts
+
+The owner may opt in to `workspace:provision-test-accounts` for the four fixed test addresses: admin@test.com (Administrator), manager@test.com (Manager), inventory@test.com (Inventory Officer), and cashier@test.com (Cashier). This creates no branches, inventory or transactions. The command requires Render mode, the exact `inventory_pos_staging` PostgreSQL database, `STAGING_TEST_ACCOUNTS_ENABLED=true`, and a privately supplied `STAGING_TEST_ACCOUNTS_PASSWORD`. It never embeds that value in source, output or audit metadata.
+
+These specific accounts receive operator-approved email status for staging access without SMTP; no verification email is sent. Public registration and normal email-verification policy remain unchanged. Each user, role attachment and audit event is created in one transaction. Existing email addresses are skipped without password reset, verification, reactivation or reassignment. Reruns never recreate or change existing accounts.
+
+Once provisioning is confirmed, set `STAGING_TEST_ACCOUNTS_ENABLED=false`, clear the temporary credential variable, and redeploy to remove it from the running environment. User password hashes remain in PostgreSQL. Assign branches and registers through the normal Administrator workflows before operational testing. Never enable this provisioning on a real operational database.
