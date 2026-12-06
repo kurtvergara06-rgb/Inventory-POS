@@ -1,0 +1,44 @@
+# Render free private staging
+
+Deploy only `feature/project-foundation` using the root `render.yaml` Blueprint in the confirmed My Workspace. Both web and PostgreSQL compute plans are `free`; no paid disk, worker, pre-deploy command or service is requested. Keep Blueprint auto-sync and web auto-deploy off. Review the infrastructure plan before applying it. Do not adopt or modify existing services. Real store operations remain on hold.
+
+## Free-tier constraints
+
+Render's [free service documentation](https://render.com/docs/free) is the source for current limits:
+
+- Free web services sleep after 15 minutes idle and can take around a minute to wake.
+- Uploads live on an ephemeral filesystem and disappear on sleep, restart or redeploy. PostgreSQL rows can still reference those missing images. Use disposable sample uploads only; persistent object storage is not configured.
+- Free PostgreSQL has 1 GB storage, expires after 30 days, and has no managed backups. Render deletes it after the subsequent 14-day upgrade grace period. There is no automatic paid upgrade or renewal configured here. Export disposable staging data before expiry if needed; do not store real operational records.
+- Only one free PostgreSQL database is allowed per workspace. Free web hours are shared across the workspace, so existing projects can consume the allowance. Included bandwidth/build limits also apply. Keep billing unconfigured for this free-only setup; Render can suspend services or builds when allowances are exhausted.
+- Free web services have no Shell, SSH, one-off jobs, persistent disk or pre-deploy command. SMTP ports 25, 465 and 587 are blocked.
+
+The image uses PHP 8.4 for the production lockfile and Node 22 to compile assets. Local Herd configuration is unchanged. No secrets or local data are copied into the image.
+
+## Private configuration and mail
+
+Render generates stable `APP_KEY` and `STAGING_ACCESS_PASSWORD` values. Startup adds Laravel's `base64:` prefix without changing key bytes. Preserve APP_KEY across deploys/restores; never regenerate it routinely. APP_URL defaults to Render's HTTPS external URL; set it explicitly for a custom domain.
+
+Supply these manual environment values privately in Render:
+
+- `MAIL_URL`: a provider-supported SMTP DSN using an allowed port such as **2525**, for example `smtp://USERNAME:PASSWORD@SMTP_HOST:2525`. URL-encode credentials and require provider-supported STARTTLS. Confirm the provider offers a suitable free allowance. Ports 25/465/587 will not work on free web services. An HTTPS mail provider is another option but would need a separately configured supported integration.
+- `MAIL_FROM_ADDRESS`: the provider-verified sender address.
+- `BOOTSTRAP_ADMIN_EMAIL`: the exact email address of the intended first Administrator. This does not create an account, password or email-verification exemption.
+
+SMTP sends synchronously; no worker is needed. Verify actual email delivery before inviting users. Failed mail is not silently logged as successful delivery. Never post credentials in chat or commit them.
+
+All staging requests, including uploads, require Basic access with username `staging` and the generated password, followed by application login. Retrieve the password from Render Environment. Only `/up` is public for health checks. This is an access-protected public URL, not private networking. Keep staging access enabled.
+
+## Startup and first Administrator
+
+Free Render has no pre-deploy hook. With `RUN_STARTUP_MIGRATIONS=true`, the entrypoint applies pending migrations and idempotently initializes the four role templates before starting Apache. A failure stops startup. This happens on cold starts and restarts too, so review migrations before each approved deployment and use this only for disposable single-instance staging. There is no destructive reset or browser/local data import. Startup changes can affect the existing database even if the new image fails later; rolling back an image does not undo migrations.
+
+1. Approve the reviewed free plan, provide the manual values, and wait for successful Docker build and `/up` health check.
+2. Open staging, pass Basic access, register using the exact BOOTSTRAP_ADMIN_EMAIL and a unique strong password, and verify the delivered email link.
+3. Manually redeploy the web service after verification. On startup, the guarded bootstrap promotes the configured account only if it is verified, active, unassigned, not rejected and no Administrator exists. The role assignment and audit event commit together. A missing/unverified account or existing Administrator is skipped without blocking normal startup. Database or audit failures still stop startup.
+4. Remove BOOTSTRAP_ADMIN_EMAIL after successful promotion and save the environment change. Use application governance for all later accounts and branch assignments. Do not use shared test passwords.
+
+The explicit operator command `php artisan workspace:bootstrap-admin owner@example.com` remains available in a trusted environment connected to the staging database, but Render Shell is unavailable on free web services. No web endpoint for promotion or verification bypass is introduced.
+
+## Verification
+
+The owner runs isolated PostgreSQL tests, production build/type checks and browser verification. Check Basic access, HTTPS redirects, secure cookies, signed verification links, password reset on an allowed mail port, first-admin promotion/refusal, role/branch scope, Manila receiving dates, checkout/refunds and known/unknown-cost reporting. Expect disposable uploaded files to disappear after redeploy. No build, runtime test or migration is implied by source-only validation. This setup is for temporary staging only.

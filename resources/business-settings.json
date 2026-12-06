@@ -1,0 +1,728 @@
+{
+    "sections": {
+        "general": {
+            "title": "General",
+            "description": "Configure regional and display preferences.",
+            "groups": [
+                {
+                    "title": "Regional preferences",
+                    "fields": [
+                        {
+                            "key": "currency",
+                            "label": "Currency",
+                            "initial": "PHP",
+                            "options": ["PHP"]
+                        },
+                        {
+                            "key": "timezone",
+                            "label": "Time zone",
+                            "initial": "Asia/Manila",
+                            "options": [
+                                "Asia/Manila",
+                                "Asia/Tokyo",
+                                "Asia/Singapore",
+                                "UTC"
+                            ]
+                        },
+                        {
+                            "key": "language",
+                            "label": "Language",
+                            "initial": "English",
+                            "options": ["English"]
+                        },
+                        {
+                            "key": "date",
+                            "label": "Date format",
+                            "initial": "MM/DD/YYYY",
+                            "options": [
+                                "MM/DD/YYYY",
+                                "DD/MM/YYYY",
+                                "YYYY-MM-DD"
+                            ]
+                        },
+                        {
+                            "key": "time",
+                            "label": "Time format",
+                            "initial": "12-hour",
+                            "options": ["12-hour", "24-hour"]
+                        },
+                        {
+                            "key": "number",
+                            "label": "Number format",
+                            "initial": "1,234.56",
+                            "options": ["1,234.56", "1.234,56"]
+                        }
+                    ]
+                },
+                {
+                    "title": "System defaults",
+                    "fields": [
+                        {
+                            "key": "defaultBranch",
+                            "label": "Default branch",
+                            "initial": "No preference",
+                            "options": ["No preference"]
+                        },
+                        {
+                            "key": "pageSize",
+                            "label": "Records per page",
+                            "initial": "25",
+                            "options": ["10", "25", "50", "100"]
+                        },
+                        {
+                            "key": "reportPeriod",
+                            "label": "Reporting period",
+                            "initial": "This month",
+                            "options": ["Today", "This week", "This month"]
+                        },
+                        {
+                            "key": "weekStart",
+                            "label": "Start of week",
+                            "initial": "Monday",
+                            "options": ["Monday", "Sunday"]
+                        }
+                    ]
+                },
+                {
+                    "title": "Reference prefixes",
+                    "fields": [
+                        {
+                            "key": "salesPrefix",
+                            "label": "Sales",
+                            "initial": "INV"
+                        },
+                        {
+                            "key": "purchasePrefix",
+                            "label": "Purchase order",
+                            "initial": "PO"
+                        },
+                        {
+                            "key": "movementPrefix",
+                            "label": "Stock movement",
+                            "initial": "SM"
+                        },
+                        {
+                            "key": "returnPrefix",
+                            "label": "Returns",
+                            "initial": "RET"
+                        },
+                        {
+                            "key": "employeePrefix",
+                            "label": "Employee",
+                            "initial": "EMP"
+                        },
+                        {
+                            "key": "productPrefix",
+                            "label": "Product",
+                            "initial": "SKU"
+                        }
+                    ]
+                }
+            ]
+        },
+        "business": {
+            "title": "Business Profile",
+            "description": "Manage business identity and contact information.",
+            "groups": [
+                {
+                    "title": "Business identity",
+                    "fields": [
+                        {
+                            "key": "name",
+                            "label": "Registered business name",
+                            "initial": "Precision Commerce",
+                            "required": true
+                        },
+                        {
+                            "key": "tradeName",
+                            "label": "Trade name",
+                            "initial": ""
+                        },
+                        {
+                            "key": "businessType",
+                            "label": "Business type",
+                            "initial": "Not configured",
+                            "options": [
+                                "Not configured",
+                                "Retail",
+                                "Wholesale",
+                                "Retail & Wholesale",
+                                "Other"
+                            ]
+                        },
+                        {
+                            "key": "logoImage",
+                            "label": "Business logo",
+                            "initial": ""
+                        },
+                        {
+                            "key": "tin",
+                            "label": "Tax identification number",
+                            "initial": ""
+                        },
+                        {
+                            "key": "phone",
+                            "label": "Contact number",
+                            "initial": ""
+                        },
+                        {
+                            "key": "email",
+                            "label": "Business email",
+                            "initial": "",
+                            "type": "email"
+                        },
+                        {
+                            "key": "website",
+                            "label": "Website",
+                            "initial": ""
+                        },
+                        {
+                            "key": "address",
+                            "label": "Business address",
+                            "initial": "",
+                            "type": "textarea"
+                        }
+                    ]
+                }
+            ]
+        },
+        "tax": {
+            "title": "Tax",
+            "description": "Preview tax configuration without changing transaction calculations.",
+            "groups": [
+                {
+                    "title": "Tax configuration",
+                    "fields": [
+                        {
+                            "key": "registration",
+                            "label": "Tax registration type",
+                            "initial": "Not configured",
+                            "options": [
+                                "Not configured",
+                                "VAT-registered",
+                                "Non-VAT",
+                                "Other"
+                            ]
+                        },
+                        {
+                            "key": "enabled",
+                            "label": "Enable tax",
+                            "initial": false,
+                            "help": "Preview only; no tax is calculated in POS."
+                        },
+                        {
+                            "key": "rate",
+                            "label": "Tax rate (%)",
+                            "initial": "0",
+                            "type": "number",
+                            "min": 0,
+                            "max": 100,
+                            "required": true
+                        },
+                        {
+                            "key": "pricing",
+                            "label": "Price treatment",
+                            "initial": "Tax exclusive",
+                            "options": ["Tax exclusive", "Tax inclusive"]
+                        },
+                        {
+                            "key": "exempt",
+                            "label": "Allow tax-exempt transactions",
+                            "initial": false,
+                            "help": "Future authorization and tax rules are required."
+                        }
+                    ]
+                }
+            ]
+        },
+        "payments": {
+            "title": "Payments",
+            "description": "Configure available payment method preferences.",
+            "groups": [
+                {
+                    "title": "Payment methods",
+                    "fields": [
+                        {
+                            "key": "cash",
+                            "label": "Cash",
+                            "initial": true,
+                            "help": "Cash payment preference."
+                        },
+                        {
+                            "key": "gcash",
+                            "label": "GCash",
+                            "initial": true,
+                            "help": "No wallet integration or real charges."
+                        },
+                        {
+                            "key": "maya",
+                            "label": "Maya",
+                            "initial": true,
+                            "help": "No wallet integration or real charges."
+                        },
+                        {
+                            "key": "card",
+                            "label": "Card",
+                            "initial": true,
+                            "help": "No payment gateway connected."
+                        },
+                        {
+                            "key": "bankTransfer",
+                            "label": "Bank transfer",
+                            "initial": false,
+                            "help": "Manual payment preference only; no bank integration."
+                        },
+                        {
+                            "key": "other",
+                            "label": "Other payment methods",
+                            "initial": false,
+                            "help": "Record other payment types in a future backend."
+                        }
+                    ]
+                },
+                {
+                    "title": "Merchant QR labels",
+                    "fields": [
+                        {
+                            "key": "gcashQr",
+                            "label": "GCash QR label",
+                            "initial": "",
+                            "help": "Enter a display label for the merchant QR."
+                        },
+                        {
+                            "key": "mayaQr",
+                            "label": "Maya QR label",
+                            "initial": "",
+                            "help": "Enter a display label for the merchant QR."
+                        }
+                    ]
+                }
+            ]
+        },
+        "receipt": {
+            "title": "Receipts",
+            "description": "Customize the receipt layout.",
+            "groups": [
+                {
+                    "title": "Receipt configuration",
+                    "fields": [
+                        {
+                            "key": "paper",
+                            "label": "Paper width",
+                            "initial": "80 mm",
+                            "options": ["58 mm", "80 mm"]
+                        },
+                        {
+                            "key": "logo",
+                            "label": "Show business name",
+                            "initial": true,
+                            "help": "Show the business name on the receipt."
+                        },
+                        {
+                            "key": "receiptLogo",
+                            "label": "Show business logo",
+                            "initial": true,
+                            "help": "Show the uploaded logo when available."
+                        },
+                        {
+                            "key": "showCashier",
+                            "label": "Show cashier",
+                            "initial": true,
+                            "help": "Show the cashier on the receipt."
+                        },
+                        {
+                            "key": "showBranch",
+                            "label": "Show branch",
+                            "initial": true,
+                            "help": "Show the branch on the receipt."
+                        },
+                        {
+                            "key": "autoPrint",
+                            "label": "Auto-print receipt",
+                            "initial": false,
+                            "help": "Preference only; no printer integration."
+                        },
+                        {
+                            "key": "copies",
+                            "label": "Receipt copies",
+                            "initial": "1",
+                            "options": ["1", "2", "3"]
+                        },
+                        {
+                            "key": "paymentDetails",
+                            "label": "Show payment details",
+                            "initial": true,
+                            "help": "Show payment and change."
+                        },
+                        {
+                            "key": "header",
+                            "label": "Header",
+                            "initial": "Thank you for shopping!"
+                        },
+                        {
+                            "key": "footer",
+                            "label": "Footer",
+                            "initial": "Please come again.",
+                            "type": "textarea"
+                        },
+                        {
+                            "key": "details",
+                            "label": "Show item details",
+                            "initial": true,
+                            "help": "Show line items."
+                        }
+                    ]
+                }
+            ]
+        },
+        "pos": {
+            "title": "POS Settings",
+            "description": "Preview checkout and register policy preferences.",
+            "groups": [
+                {
+                    "title": "Checkout & register policies",
+                    "fields": [
+                        {
+                            "key": "discount",
+                            "label": "Allow discounts",
+                            "initial": false,
+                            "help": "Future backend permission checks are required."
+                        },
+                        {
+                            "key": "maxDiscount",
+                            "label": "Maximum discount (%)",
+                            "initial": "10",
+                            "type": "number",
+                            "min": 0,
+                            "max": 100,
+                            "required": true
+                        },
+                        {
+                            "key": "customPricing",
+                            "label": "Allow custom pricing",
+                            "initial": false,
+                            "help": "Future permission checks required."
+                        },
+                        {
+                            "key": "splitPayments",
+                            "label": "Allow split payments",
+                            "initial": false,
+                            "help": "No actual split payment processing."
+                        },
+                        {
+                            "key": "requireCustomer",
+                            "label": "Require customer",
+                            "initial": false,
+                            "help": "Preference only."
+                        },
+                        {
+                            "key": "defaultPricing",
+                            "label": "Default pricing",
+                            "initial": "Retail",
+                            "options": ["Retail", "Wholesale", "Custom"]
+                        },
+                        {
+                            "key": "hold",
+                            "label": "Allow held orders",
+                            "initial": true,
+                            "help": "Preference only; existing POS behavior is unchanged."
+                        },
+                        {
+                            "key": "barcode",
+                            "label": "Enable barcode scanning",
+                            "initial": true,
+                            "help": "Preference for scanner input."
+                        },
+                        {
+                            "key": "shift",
+                            "label": "Require open register shift",
+                            "initial": true,
+                            "help": "Preference for future enforcement."
+                        }
+                    ]
+                }
+            ]
+        },
+        "inventory": {
+            "title": "Inventory Settings",
+            "description": "Preview stock tracking and replenishment policies.",
+            "groups": [
+                {
+                    "title": "Stock control",
+                    "fields": [
+                        {
+                            "key": "negative",
+                            "label": "Allow negative stock",
+                            "initial": false,
+                            "help": "Future stock validation must enforce this policy."
+                        },
+                        {
+                            "key": "adjustmentReason",
+                            "label": "Require stock adjustment reason",
+                            "initial": true,
+                            "help": "Require a reason for manual inventory changes in the future workflow."
+                        },
+                        {
+                            "key": "adjustmentApproval",
+                            "label": "Require stock adjustment approval",
+                            "initial": true,
+                            "help": "Future approval workflow preference."
+                        },
+                        {
+                            "key": "transferApproval",
+                            "label": "Require stock transfer approval",
+                            "initial": true,
+                            "help": "Future inter-location approval workflow preference."
+                        },
+                        {
+                            "key": "costingMethod",
+                            "label": "Inventory costing method",
+                            "initial": "FIFO",
+                            "options": ["Weighted average", "FIFO"]
+                        },
+                        {
+                            "key": "quantityPrecision",
+                            "label": "Default quantity precision",
+                            "initial": "Whole units",
+                            "options": [
+                                "Whole units",
+                                "2 decimal places",
+                                "3 decimal places"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "title": "Replenishment",
+                    "fields": [
+                        {
+                            "key": "reorder",
+                            "label": "Default reorder threshold",
+                            "initial": "10",
+                            "type": "number",
+                            "min": 0,
+                            "max": 100000,
+                            "required": true
+                        },
+                        {
+                            "key": "safetyStock",
+                            "label": "Default safety stock",
+                            "initial": "5",
+                            "type": "number",
+                            "min": 0,
+                            "max": 100000,
+                            "required": true
+                        },
+                        {
+                            "key": "lowStockAlert",
+                            "label": "Low-stock alert eligibility",
+                            "initial": true,
+                            "help": "Inventory event preference; notification delivery is configured under System."
+                        },
+                        {
+                            "key": "outOfStockAlert",
+                            "label": "Out-of-stock alert eligibility",
+                            "initial": true,
+                            "help": "Inventory event preference; notification delivery is configured under System."
+                        },
+                        {
+                            "key": "reorderSuggestions",
+                            "label": "Reorder suggestions",
+                            "initial": true,
+                            "help": "Future suggestions require human review."
+                        },
+                        {
+                            "key": "autoPurchaseOrder",
+                            "label": "Automatic purchase orders",
+                            "initial": false,
+                            "help": "Saved preference only."
+                        }
+                    ]
+                },
+                {
+                    "title": "Product tracking",
+                    "fields": [
+                        {
+                            "key": "batch",
+                            "label": "Enable batch tracking",
+                            "initial": false,
+                            "help": "Default preference for future products."
+                        },
+                        {
+                            "key": "expiry",
+                            "label": "Enable expiration tracking",
+                            "initial": false,
+                            "help": "Default preference for future products."
+                        },
+                        {
+                            "key": "serialTracking",
+                            "label": "Enable serial number tracking",
+                            "initial": false,
+                            "help": "Default preference for individually tracked products."
+                        },
+                        {
+                            "key": "expiryWarningDays",
+                            "label": "Expiration warning period (days)",
+                            "initial": "30",
+                            "type": "number",
+                            "min": 0,
+                            "max": 3650,
+                            "required": true
+                        },
+                        {
+                            "key": "preventExpiredSales",
+                            "label": "Prevent expired product sales",
+                            "initial": true,
+                            "help": "Future restriction for products with expiration tracking."
+                        },
+                        {
+                            "key": "pickingMethod",
+                            "label": "Stock picking method",
+                            "initial": "FIFO",
+                            "options": ["FIFO", "FEFO"]
+                        }
+                    ]
+                }
+            ]
+        },
+        "notifications": {
+            "title": "Notifications",
+            "description": "Choose business alert preferences for future integration.",
+            "groups": [
+                {
+                    "title": "Notification preferences",
+                    "fields": [
+                        {
+                            "key": "stock",
+                            "label": "Low-stock notifications",
+                            "initial": true,
+                            "help": "Delivery preference for eligible low-stock events."
+                        },
+                        {
+                            "key": "outOfStock",
+                            "label": "Out-of-stock notifications",
+                            "initial": true,
+                            "help": "Delivery preference for eligible out-of-stock events."
+                        },
+                        {
+                            "key": "expiry",
+                            "label": "Expiration notifications",
+                            "initial": true,
+                            "help": "Delivery preference for eligible expiration events."
+                        },
+                        {
+                            "key": "approval",
+                            "label": "Approval requests",
+                            "initial": true,
+                            "help": "Notify about requests awaiting review."
+                        },
+                        {
+                            "key": "security",
+                            "label": "Security alerts",
+                            "initial": true,
+                            "help": "Preference for account security alerts; mandatory future security messages are not suppressed."
+                        },
+                        {
+                            "key": "registerDiscrepancies",
+                            "label": "Register discrepancies",
+                            "initial": true,
+                            "help": "Preference for cash shortages and overages."
+                        },
+                        {
+                            "key": "backupFailure",
+                            "label": "Backup failure alerts",
+                            "initial": true,
+                            "help": "Preference for unsuccessful backup alerts."
+                        },
+                        {
+                            "key": "inApp",
+                            "label": "In-app notifications",
+                            "initial": true,
+                            "help": "Future delivery through the notification center."
+                        },
+                        {
+                            "key": "emailNotifications",
+                            "label": "Email notifications",
+                            "initial": false,
+                            "help": "Email delivery is unavailable."
+                        }
+                    ]
+                }
+            ]
+        },
+        "system": {
+            "title": "System & Backup",
+            "description": "Review system information and backup preferences.",
+            "groups": [
+                {
+                    "title": "Backup & recovery",
+                    "fields": [
+                        {
+                            "key": "automatic",
+                            "label": "Automatic backups",
+                            "initial": false,
+                            "help": "No scheduled backup job is created."
+                        },
+                        {
+                            "key": "frequency",
+                            "label": "Backup frequency",
+                            "initial": "Daily",
+                            "options": ["Daily", "Weekly", "Monthly"]
+                        },
+                        {
+                            "key": "backupTime",
+                            "label": "Scheduled time",
+                            "initial": "02:00",
+                            "type": "time",
+                            "required": true,
+                            "help": "Preferred time in the configured business time zone; no job is scheduled."
+                        },
+                        {
+                            "key": "retention",
+                            "label": "Retention period",
+                            "initial": "30 days",
+                            "options": ["7 days", "30 days", "90 days"]
+                        },
+                        {
+                            "key": "backupDestination",
+                            "label": "Backup destination",
+                            "initial": "Not configured",
+                            "options": [
+                                "Not configured",
+                                "Local server storage",
+                                "Approved remote storage"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "pages": {
+        "general": {
+            "title": "General",
+            "description": "Manage regional preferences, system defaults and reference prefixes.",
+            "parts": ["general"]
+        },
+        "business": {
+            "title": "Business",
+            "description": "Manage business identity, contact information and tax preferences.",
+            "parts": ["business", "tax"]
+        },
+        "pos": {
+            "title": "Sales & POS",
+            "description": "Configure checkout, payment methods and receipts.",
+            "parts": ["pos", "payments", "receipt"]
+        },
+        "inventory": {
+            "title": "Inventory",
+            "description": "Manage stock policies, replenishment and product tracking.",
+            "parts": ["inventory"]
+        },
+        "system": {
+            "title": "System",
+            "description": "Manage notifications, backup preferences and system information.",
+            "parts": ["notifications", "system"]
+        }
+    }
+}

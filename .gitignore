@@ -17,6 +17,8 @@
 .DS_Store
 .env
 .env.backup
+.env.testing
+.env.staging
 .env.production
 .phpactor.json
 .phpunit.result.cache

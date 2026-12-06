@@ -1,3 +1,4 @@
+import { SignOutProvider } from '@/components/sign-out-provider';
 import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -26,8 +27,10 @@ void createInertiaApp({
     withApp(app) {
         return (
             <TooltipProvider delayDuration={0}>
-                {app}
-                <Toaster />
+                <SignOutProvider>
+                    {app}
+                    <Toaster />
+                </SignOutProvider>
             </TooltipProvider>
         );
     },

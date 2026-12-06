@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\WorkspaceAccess;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +42,14 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'workspaceNotifications' => fn () => $request->user()?->notifications()->latest()->limit(10)->get()
+                ->map(fn ($notice) => [
+                    'id' => $notice->id,
+                    'type' => str(class_basename($notice->type))->headline()->toString(),
+                    'date' => $notice->created_at->toDateTimeString(),
+                    'unread' => $notice->read_at === null,
+                ])->all() ?? [],
+            'workspace' => fn () => WorkspaceAccess::forRequest($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

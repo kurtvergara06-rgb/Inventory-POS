@@ -102,3 +102,26 @@ test('correct password must be provided to update password', function () {
         ->assertSessionHasErrors('current_password')
         ->assertRedirect(route('security.edit'));
 });
+
+test('security confirmation uses the settings layout and returns to security after verification', function () {
+    $this->withoutVite()->actingAs(User::factory()->create());
+
+    $this->get(route('security.edit', ['source' => 'settings']))
+        ->assertRedirect(route('password.confirm'));
+
+    $this->get(route('password.confirm'))
+        ->assertInertia(fn (Assert $page) => $page->component('settings/confirm-security'));
+
+    $this->from(route('password.confirm'))
+        ->post(route('password.confirm'), ['password' => 'incorrect'])
+        ->assertSessionHasErrors('password');
+
+    $this->get(route('security.edit', ['source' => 'settings']))
+        ->assertRedirect(route('password.confirm'));
+
+    $this->post(route('password.confirm'), ['password' => 'password'])
+        ->assertRedirect(route('security.edit', ['source' => 'settings']));
+
+    $this->get(route('security.edit'))
+        ->assertInertia(fn (Assert $page) => $page->component('settings/security'));
+});

@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Branch;
+use App\Models\BusinessRole;
 use App\Models\User;
 
 test('profile page is displayed', function () {
@@ -92,7 +94,7 @@ test('email verification status is unchanged when the email address is unchanged
 });
 
 test('user can delete their account', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['remember_token' => 'existing-remember-token']);
 
     $response = $this
         ->actingAs($user)
@@ -106,6 +108,7 @@ test('user can delete their account', function () {
 
     $this->assertGuest();
     expect($user->fresh())->toBeNull();
+    $this->assertDatabaseMissing('users', ['id' => $user->id]);
 });
 
 test('correct password must be provided to delete account', function () {
@@ -123,4 +126,32 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('assigned user cannot delete their account and remains authenticated', function () {
+    $user = User::factory()->create();
+    $role = BusinessRole::query()->forceCreate(['name' => 'Cashier']);
+    $user->businessRoles()->attach($role->id);
+
+    $this->actingAs($user)
+        ->from(route('profile.edit'))
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasErrors('account')
+        ->assertRedirect(route('profile.edit'));
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh())->not->toBeNull();
+    expect($user->businessRoles()->where('roles.id', $role->id)->exists())->toBeTrue();
+});
+
+test('foreign key references prevent deletion with a controlled error and preserve the session', function () {
+    $user = User::factory()->create();
+    Branch::query()->create(['code' => 'DELETE-GUARD', 'name' => 'Referenced branch', 'address' => 'Test address', 'manager_id' => $user->id]);
+
+    $this->actingAs($user)->from(route('profile.edit'))
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasErrors('account')->assertRedirect(route('profile.edit'));
+
+    $this->assertAuthenticatedAs($user);
+    $this->assertDatabaseHas('users', ['id' => $user->id]);
 });

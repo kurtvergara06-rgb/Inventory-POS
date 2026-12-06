@@ -1,12 +1,12 @@
 // Components
 import { Form, Head } from '@inertiajs/react';
-import TextLink from '@/components/text-link';
+import { useSignOut } from '@/components/sign-out-provider';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { logout } from '@/routes';
 import { send } from '@/routes/verification';
 
 export default function VerifyEmail({ status }: { status?: string }) {
+    const requestSignOut = useSignOut();
     return (
         <>
             <Head title="Email verification" />
@@ -26,12 +26,14 @@ export default function VerifyEmail({ status }: { status?: string }) {
                             Resend verification email
                         </Button>
 
-                        <TextLink
-                            href={logout()}
+                        <Button
+                            type="button"
+                            variant="link"
                             className="mx-auto block text-sm"
+                            onClick={requestSignOut}
                         >
-                            Log out
-                        </TextLink>
+                            Sign out
+                        </Button>
                     </>
                 )}
             </Form>

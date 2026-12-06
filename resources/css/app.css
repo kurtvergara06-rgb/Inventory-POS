@@ -62,14 +62,18 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --commerce-scroll-thumb: #c3c8cf;
+    --commerce-scroll-thumb-hover: #8b949e;
+    --commerce-skeleton-base: #e3e7eb;
+    --commerce-skeleton-highlight: rgb(255 255 255 / 0.85);
+    --background: #f8fafc;
+    --foreground: #18181b;
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
+    --primary: #047857;
+    --primary-foreground: #ffffff;
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
@@ -80,32 +84,36 @@
     --destructive-foreground: oklch(0.577 0.245 27.325);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
+    --ring: #059669;
+    --chart-1: #047857;
     --chart-2: oklch(0.6 0.118 184.704);
     --chart-3: oklch(0.398 0.07 227.392);
     --chart-4: oklch(0.828 0.189 84.429);
     --chart-5: oklch(0.769 0.188 70.08);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
+    --sidebar: #ffffff;
     --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary: #047857;
     --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-accent: #ecfdf5;
+    --sidebar-accent-foreground: #065f46;
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.87 0 0);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
+    --commerce-scroll-thumb: #45454c;
+    --commerce-scroll-thumb-hover: #71717a;
+    --commerce-skeleton-base: #29292f;
+    --commerce-skeleton-highlight: rgb(255 255 255 / 0.2);
+    --background: #101012;
+    --foreground: #fafafa;
+    --card: #18181b;
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.145 0 0);
     --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
+    --primary: #6ee7b7;
+    --primary-foreground: #052e20;
     --secondary: oklch(0.269 0 0);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.269 0 0);
@@ -116,18 +124,18 @@
     --destructive-foreground: oklch(0.637 0.237 25.331);
     --border: oklch(0.269 0 0);
     --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
+    --ring: #34d399;
+    --chart-1: #34d399;
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
+    --sidebar: #18181b;
     --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
+    --sidebar-primary: #6ee7b7;
     --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-accent: #15352b;
+    --sidebar-accent-foreground: #a7f3d0;
     --sidebar-border: oklch(0.269 0 0);
     --sidebar-ring: oklch(0.439 0 0);
 }
@@ -139,5 +147,236 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+/* Precision Commerce: subtle native scrollbars, with accessible hover feedback. */
+
+/* Firefox and other engines supporting standard scrollbar properties. */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--commerce-scroll-thumb) transparent;
+}
+*:hover {
+    scrollbar-color: var(--commerce-scroll-thumb-hover) transparent;
+}
+
+/* Chromium/Safari: exact compact size, transparent track, no arrow buttons. */
+@supports selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+    }
+    *:hover {
+        scrollbar-color: auto;
+    }
+    *::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+    }
+    *::-webkit-scrollbar-track,
+    *::-webkit-scrollbar-corner {
+        background: transparent;
+    }
+    *::-webkit-scrollbar-thumb {
+        background: var(--commerce-scroll-thumb);
+        border: 1px solid transparent;
+        background-clip: padding-box;
+        border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb:hover,
+    *::-webkit-scrollbar-thumb:active {
+        background-color: var(--commerce-scroll-thumb-hover);
+    }
+    *::-webkit-scrollbar-button {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+}
+
+/* Respect system high-contrast scrollbar settings. */
+@media (forced-colors: active) {
+    * {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+    }
+    *:hover {
+        scrollbar-color: auto;
+    }
+    *::-webkit-scrollbar-thumb {
+        background: ButtonText;
+    }
+}
+
+/* Keep sidebar navigation scrollable without a visible scrollbar. */
+.commerce-sidebar-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.commerce-sidebar-scroll::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+/* Shared field-level validation, including native selects and textareas. */
+[data-validation-field][aria-invalid='true'] {
+    border-color: var(--destructive);
+    outline: 1px solid var(--destructive);
+    outline-offset: -1px;
+}
+
+/* Shared notification design: neutral card, internal dismiss control, progress accent. */
+.commerce-toaster [data-sonner-toast][data-styled='true'] {
+    --commerce-toast-accent: #2563eb;
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 40px 16px 14px;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+    overflow: hidden;
+    font-family: inherit;
+}
+.commerce-toaster [data-sonner-toast][data-type='success'] {
+    --commerce-toast-accent: #059669;
+}
+.commerce-toaster [data-sonner-toast][data-type='error'] {
+    --commerce-toast-accent: #dc2626;
+}
+.commerce-toaster [data-sonner-toast][data-type='warning'] {
+    --commerce-toast-accent: #b45309;
+}
+.dark .commerce-toaster [data-sonner-toast] {
+    --commerce-toast-accent: #60a5fa;
+}
+.dark .commerce-toaster [data-sonner-toast][data-type='success'] {
+    --commerce-toast-accent: #34d399;
+}
+.dark .commerce-toaster [data-sonner-toast][data-type='error'] {
+    --commerce-toast-accent: #f87171;
+}
+.dark .commerce-toaster [data-sonner-toast][data-type='warning'] {
+    --commerce-toast-accent: #fbbf24;
+}
+
+.commerce-toaster [data-sonner-toast][data-styled='true'] [data-icon] {
+    color: var(--commerce-toast-accent);
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+    margin: 0;
+}
+.commerce-toaster [data-sonner-toast][data-styled='true'] [data-icon] svg {
+    width: 20px;
+    height: 20px;
+}
+.commerce-toaster [data-sonner-toast][data-styled='true'] [data-title] {
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--card-foreground);
+}
+.commerce-toaster [data-sonner-toast][data-styled='true'] [data-description] {
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.commerce-toaster [data-sonner-toast][data-styled='true'] [data-close-button] {
+    position: absolute;
+    inset: 8px 8px auto auto;
+    transform: none;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted-foreground);
+}
+.commerce-toaster
+    [data-sonner-toast][data-styled='true']
+    [data-close-button]:hover {
+    background: var(--muted);
+    color: var(--foreground);
+}
+.commerce-toaster
+    [data-sonner-toast][data-styled='true']
+    [data-close-button]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+}
+.commerce-toaster
+    [data-sonner-toast][data-styled='true']:not([data-type='loading'])::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--commerce-toast-accent);
+    transform-origin: left center;
+    animation: commerce-toast-progress var(--commerce-toast-duration, 4000ms)
+        linear forwards;
+    pointer-events: none;
+}
+.commerce-toaster:hover [data-sonner-toast]::after,
+.commerce-toaster:focus-within [data-sonner-toast]::after,
+.commerce-toaster-paused [data-sonner-toast]::after,
+.commerce-toaster [data-sonner-toast][data-expanded='true']::after {
+    animation-play-state: paused;
+}
+@keyframes commerce-toast-progress {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .commerce-toaster [data-sonner-toast][data-styled='true']::after {
+        animation: none;
+    }
+}
+
+/* Visible, compositor-friendly shimmer shared by every skeleton. */
+.commerce-skeleton[data-slot='skeleton'] {
+    isolation: isolate;
+    overflow: hidden;
+    background-color: var(--commerce-skeleton-base);
+}
+/* Preserve absolute positioning for product image placeholders. */
+.commerce-skeleton[data-slot='skeleton']:not(.absolute):not(.fixed):not(
+        .sticky
+    ) {
+    position: relative;
+}
+.commerce-skeleton[data-slot='skeleton']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(
+        100deg,
+        transparent 10%,
+        var(--commerce-skeleton-highlight) 50%,
+        transparent 90%
+    );
+    transform: translate3d(-100%, 0, 0);
+    animation: commerce-skeleton-sweep 950ms linear infinite;
+}
+@keyframes commerce-skeleton-sweep {
+    from {
+        transform: translate3d(-100%, 0, 0);
+    }
+    to {
+        transform: translate3d(100%, 0, 0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .commerce-skeleton[data-slot='skeleton']::after {
+        animation: none;
+        display: none;
     }
 }

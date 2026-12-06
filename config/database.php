@@ -17,7 +17,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => env('DB_CONNECTION', 'pgsql'),
 
     /*
     |--------------------------------------------------------------------------
@@ -86,6 +86,9 @@ return [
 
         'pgsql' => [
             'driver' => 'pgsql',
+            // Laravel binds UTC DateTime values without an offset. Match that
+            // timezone explicitly, regardless of the PostgreSQL server default.
+            'timezone' => 'UTC',
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),

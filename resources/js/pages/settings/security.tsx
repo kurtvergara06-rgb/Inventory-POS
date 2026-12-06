@@ -1,7 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
 import { useRef } from 'react';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
-import Heading from '@/components/heading';
+import { KeyRound } from 'lucide-react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
@@ -28,12 +28,26 @@ export default function Security(props: Props) {
 
             <h1 className="sr-only">Security settings</h1>
 
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Update password"
-                    description="Ensure your account is using a long, random password to stay secure"
-                />
+            <section
+                aria-labelledby="update-password-title"
+                className="rounded-xl border bg-card"
+            >
+                <header className="flex items-start gap-3 border-b px-4 py-4 sm:px-6">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                        <KeyRound aria-hidden="true" className="size-4" />
+                    </span>
+                    <div>
+                        <h2
+                            id="update-password-title"
+                            className="text-sm font-semibold"
+                        >
+                            Update password
+                        </h2>
+                        <p className="mt-0.5 text-sm text-muted-foreground">
+                            Choose a strong password you do not use elsewhere.
+                        </p>
+                    </div>
+                </header>
 
                 <Form
                     {...SecurityController.update.form()}
@@ -55,7 +69,7 @@ export default function Security(props: Props) {
                             currentPasswordInput.current?.focus();
                         }
                     }}
-                    className="space-y-6"
+                    className="max-w-xl space-y-4 px-4 py-5 sm:px-6"
                 >
                     {({ errors, processing }) => (
                         <>
@@ -116,24 +130,32 @@ export default function Security(props: Props) {
                                     disabled={processing}
                                     data-test="update-password-button"
                                 >
-                                    Save
+                                    Save password
                                 </Button>
                             </div>
                         </>
                     )}
                 </Form>
-            </div>
+            </section>
 
-            <ManageTwoFactor
-                canManageTwoFactor={props.canManageTwoFactor}
-                requiresConfirmation={props.requiresConfirmation}
-                twoFactorEnabled={props.twoFactorEnabled}
-            />
+            {props.canManageTwoFactor && (
+                <section className="rounded-xl border bg-card p-4 sm:p-6">
+                    <ManageTwoFactor
+                        canManageTwoFactor={props.canManageTwoFactor}
+                        requiresConfirmation={props.requiresConfirmation}
+                        twoFactorEnabled={props.twoFactorEnabled}
+                    />
+                </section>
+            )}
 
-            <ManagePasskeys
-                canManagePasskeys={props.canManagePasskeys}
-                passkeys={props.passkeys}
-            />
+            {props.canManagePasskeys && (
+                <section className="rounded-xl border bg-card p-4 sm:p-6">
+                    <ManagePasskeys
+                        canManagePasskeys={props.canManagePasskeys}
+                        passkeys={props.passkeys}
+                    />
+                </section>
+            )}
         </>
     );
 }
