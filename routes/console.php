@@ -23,7 +23,12 @@ Artisan::command('workspace:initialize', function () {
 })->purpose('Idempotently provision the four business role templates');
 
 Artisan::command('workspace:bootstrap-admin {email} {--when-ready : Skip until the verified account is ready or when an Administrator exists}', function () {
-    $email = (string) $this->argument('email');
+    $email = $this->argument('email');
+    if (! is_string($email) || trim($email) === '') {
+        $this->error('Provide the account email as a non-empty string.');
+
+        return 1;
+    }
     $whenReady = (bool) $this->option('when-ready');
 
     try {
