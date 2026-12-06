@@ -46,3 +46,9 @@ The owner runs isolated PostgreSQL tests, production build/type checks and brows
 ## Continuous integration and deployment
 
 GitHub Actions `.github/workflows/tests.yml` runs on pushes to main and feature/project-foundation and on pull requests. It builds the frontend, checks formatting/lint/types and runs regression tests with isolated PostgreSQL 17. Render waits for the main commit checks before deploying. A failed check blocks automatic deployment; fix it and push a new commit rather than bypassing the check. Manual deploy remains available for an intentional operational action. Blueprint infrastructure changes still require separate review and sync. Keep both compute plans free and staging access enabled.
+
+### GitHub repository access
+
+Render's GitHub installation must include `kurtvergara06-rgb/Inventory-POS` in its allowed repositories. In the web service Settings, select this repository through **Source → Edit → Git Provider**, keep branch **main** and runtime **Docker**, and retain **After CI Checks Pass**. A public repository URL alone does not provide the connected-provider events needed for automatic deployment. Preserve existing repository selections when configuring GitHub access; do not disconnect other projects.
+
+Verify delivery by checking that a new main commit passes GitHub Actions and creates an automatic Render deploy for the same commit. A saved auto-deploy option alone does not prove that the GitHub integration is connected.
