@@ -1,6 +1,6 @@
 # Render free private staging
 
-Deploy only `feature/project-foundation` using the root `render.yaml` Blueprint in the confirmed My Workspace. Both web and PostgreSQL compute plans are `free`; no paid disk, worker, pre-deploy command or service is requested. Keep Blueprint auto-sync and web auto-deploy off. Review the infrastructure plan before applying it. Do not adopt or modify existing services. Real store operations remain on hold.
+Deploy `main` using the root `render.yaml` Blueprint. The Blueprint source branch and web service branch must both be `main`; development remains on `feature/project-foundation`. Use this Blueprint in the confirmed My Workspace. Both web and PostgreSQL compute plans are `free`; no paid disk, worker, pre-deploy command or service is requested. Keep Blueprint auto-sync and web auto-deploy off. Review the infrastructure plan before applying it. Do not adopt or modify existing services. Real store operations remain on hold.
 
 ## Free-tier constraints
 

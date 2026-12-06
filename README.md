@@ -116,4 +116,4 @@ Roles & Permissions now groups access by workspace with role icons, search, enab
 
 ## Render staging
 
-The Docker image and `render.yaml` Blueprint prepare the authorized feature branch for free private staging on Render with temporary PostgreSQL and ephemeral uploads. See [the setup and release guide](docs/deployment/render.md) for private mail configuration, first Administrator bootstrap, storage and owner verification. Both compute plans are free; no paid disk is configured. Free PostgreSQL expires after 30 days and uploaded files are lost on restart or redeploy. Real store operations remain pending verification.
+The Docker image and `render.yaml` Blueprint configure `main` for free private staging on Render with temporary PostgreSQL and ephemeral uploads. See [the setup and release guide](docs/deployment/render.md) for private mail configuration, first Administrator bootstrap, storage and owner verification. Both compute plans are free; no paid disk is configured. Free PostgreSQL expires after 30 days and uploaded files are lost on restart or redeploy. Real store operations remain pending verification.
