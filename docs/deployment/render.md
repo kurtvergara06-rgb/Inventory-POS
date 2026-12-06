@@ -1,6 +1,6 @@
 # Render free private staging
 
-Deploy `main` using the root `render.yaml` Blueprint. The Blueprint source branch and web service branch must both be `main`; development remains on `feature/project-foundation`. Use this Blueprint in the confirmed My Workspace. Both web and PostgreSQL compute plans are `free`; no paid disk, worker, pre-deploy command or service is requested. Keep Blueprint auto-sync and web auto-deploy off. Review the infrastructure plan before applying it. Do not adopt or modify existing services. Real store operations remain on hold.
+Deploy `main` using the root `render.yaml` Blueprint. The Blueprint source branch and web service branch must both be `main`; development remains on `feature/project-foundation`. Use this Blueprint in the confirmed My Workspace. Both web and PostgreSQL compute plans are `free`; no paid disk, worker, pre-deploy command or service is requested. Keep Blueprint infrastructure auto-sync off. Enable web auto-deploy as After CI Checks Pass (`autoDeployTrigger: checksPass`): pushes to `main` deploy automatically only after GitHub checks pass; pushes to the development branch do not deploy this service. Review the infrastructure plan before applying it. Do not adopt or modify existing services. Real store operations remain on hold.
 
 ## Free-tier constraints
 
@@ -42,3 +42,7 @@ The explicit operator command `php artisan workspace:bootstrap-admin owner@examp
 ## Verification
 
 The owner runs isolated PostgreSQL tests, production build/type checks and browser verification. Check Basic access, HTTPS redirects, secure cookies, signed verification links, password reset on an allowed mail port, first-admin promotion/refusal, role/branch scope, Manila receiving dates, checkout/refunds and known/unknown-cost reporting. Expect disposable uploaded files to disappear after redeploy. No build, runtime test or migration is implied by source-only validation. This setup is for temporary staging only.
+
+## Continuous integration and deployment
+
+GitHub Actions `.github/workflows/tests.yml` runs on pushes to main and feature/project-foundation and on pull requests. It builds the frontend, checks formatting/lint/types and runs regression tests with isolated PostgreSQL 17. Render waits for the main commit checks before deploying. A failed check blocks automatic deployment; fix it and push a new commit rather than bypassing the check. Manual deploy remains available for an intentional operational action. Blueprint infrastructure changes still require separate review and sync. Keep both compute plans free and staging access enabled.

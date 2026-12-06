@@ -9,7 +9,7 @@ services:
       plan: free
       dockerfilePath: ./Dockerfile
       dockerContext: .
-      autoDeployTrigger: 'off'
+      autoDeployTrigger: checksPass
       healthCheckPath: /up
       envVars:
           - key: APP_NAME

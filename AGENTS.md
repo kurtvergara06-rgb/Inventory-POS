@@ -85,6 +85,7 @@ Use the existing Precision Commerce design language consistently. The current CS
 ## 7. Verification and delivery
 
 When possible, run the relevant checks before declaring work complete:
+
 - npm run build
 - npm run types:check
 - npm run check
@@ -94,10 +95,12 @@ When possible, run the relevant checks before declaring work complete:
 When working through GitHub only, do not claim local checks ran. Provide the exact commands needed on the user's machine and mark unavailable checks as PENDING / NOT RUN.
 
 For normal remote updates:
+
 ```powershell
 git pull --ff-only origin feature/project-foundation
 npm run build
 ```
+
 Use php artisan optimize:clear when routes/config changes require it. Do not routinely run destructive commands or migrations.
 
 Every implementation report should state: what changed; branch and commit; push status; build/typecheck/test/visual status with evidence; database and main-branch impact; limitations or decisions made independently. Use PASS only for an actually verified result, FAIL for an observed failure, and PENDING / NOT RUN otherwise. Keep reports concise; no elaborate illustrative mockups unless useful or requested.
@@ -251,3 +254,5 @@ Read README.md for the project overview and inspect the latest source and git hi
 - Owner requires free-only Render staging: both web and PostgreSQL plans must be free, with no paid disk or pre-deploy command. Free uploads are ephemeral and the database expires after 30 days; keep real operations on hold. Run pending non-destructive migrations and role initialization at startup only when explicitly enabled by RUN_STARTUP_MIGRATIONS. Free services lack Shell; BOOTSTRAP_ADMIN_EMAIL may promote only the existing verified active unassigned first owner account during a later startup, with an atomic audit and no existing Administrator. Never bypass email verification or seed passwords. Review the free infrastructure plan before applying.
 
 - Owner explicitly approved promoting the squashed application into main and linking both Render Blueprint and web service to main. Deployment configuration changes necessary for that link may be committed to main; ongoing application development remains on feature/project-foundation. Keep free plans, manual deployment, staging protection and verification limits. Do not change other services or database settings when switching the source branch.
+
+- Owner approved continuous deployment for the existing free Render staging service: deploy main automatically only after GitHub CI passes (`autoDeployTrigger: checksPass`). This supersedes earlier web auto-deploy-off instructions. Keep Blueprint infrastructure auto-sync off, staging access enabled, free plans and isolated PostgreSQL regression checks. Do not bypass failed CI or deploy development-branch pushes to staging.
