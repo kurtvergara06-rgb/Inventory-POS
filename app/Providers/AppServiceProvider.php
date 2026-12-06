@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
@@ -27,6 +29,14 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         if (config('deployment.render')) {
+            // Configuration is loaded before provider boot, including for Artisan commands.
+            TrustProxies::at('*');
+            TrustProxies::withHeaders(
+                Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO,
+            );
             URL::forceScheme('https');
         }
     }
