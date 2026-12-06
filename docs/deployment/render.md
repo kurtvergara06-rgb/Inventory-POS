@@ -1,4 +1,4 @@
-# Render free private staging
+# Render free staging
 
 Deploy `main` using the root `render.yaml` Blueprint. The Blueprint source branch and web service branch must both be `main`; development remains on `feature/project-foundation`. Use this Blueprint in the confirmed My Workspace. Both web and PostgreSQL compute plans are `free`; no paid disk, worker, pre-deploy command or service is requested. Keep Blueprint infrastructure auto-sync off. Enable web auto-deploy as After CI Checks Pass (`autoDeployTrigger: checksPass`): pushes to `main` deploy automatically only after GitHub checks pass; pushes to the development branch do not deploy this service. Review the infrastructure plan before applying it. Do not adopt or modify existing services. Real store operations remain on hold.
 
@@ -16,7 +16,7 @@ The image uses PHP 8.4 for the production lockfile and Node 22 to compile assets
 
 ## Private configuration and mail
 
-Render generates stable `APP_KEY` and `STAGING_ACCESS_PASSWORD` values. Startup adds Laravel's `base64:` prefix without changing key bytes. Preserve APP_KEY across deploys/restores; never regenerate it routinely. APP_URL defaults to Render's HTTPS external URL; set it explicitly for a custom domain.
+Render generates a stable `APP_KEY`. The optional Basic-auth credentials remain unused while `STAGING_ACCESS_ENABLED=false`. Startup adds Laravel's `base64:` prefix without changing key bytes. Preserve APP_KEY across deploys/restores; never regenerate it routinely. APP_URL defaults to Render's HTTPS external URL; set it explicitly for a custom domain.
 
 Supply these manual environment values privately in Render:
 
@@ -26,14 +26,14 @@ Supply these manual environment values privately in Render:
 
 SMTP sends synchronously; no worker is needed. Verify actual email delivery before inviting users. Failed mail is not silently logged as successful delivery. Never post credentials in chat or commit them.
 
-All staging requests, including uploads, require Basic access with username `staging` and the generated password, followed by application login. Retrieve the password from Render Environment. Only `/up` is public for health checks. This is an access-protected public URL, not private networking. Keep staging access enabled.
+The owner disabled the additional browser Basic-auth prompt (`STAGING_ACCESS_ENABLED=false`). Visitors go directly to the normal application login page; the home route redirects unauthenticated visitors to `/login`. Laravel authentication, email verification, roles and branch permissions remain enforced for protected workspaces. The login/registration pages, health check and public assets can be reached without a staging password. This public staging URL is not a private-network service.
 
 ## Startup and first Administrator
 
 Free Render has no pre-deploy hook. With `RUN_STARTUP_MIGRATIONS=true`, the entrypoint applies pending migrations and idempotently initializes the four role templates before starting Apache. A failure stops startup. This happens on cold starts and restarts too, so review migrations before each approved deployment and use this only for disposable single-instance staging. There is no destructive reset or browser/local data import. Startup changes can affect the existing database even if the new image fails later; rolling back an image does not undo migrations.
 
 1. Approve the reviewed free plan, provide the manual values, and wait for successful Docker build and `/up` health check.
-2. Open staging, pass Basic access, register using the exact BOOTSTRAP_ADMIN_EMAIL and a unique strong password, and verify the delivered email link.
+2. Open staging, register using the exact BOOTSTRAP_ADMIN_EMAIL and a unique strong password, and verify the delivered email link.
 3. Manually redeploy the web service after verification. On startup, the guarded bootstrap promotes the configured account only if it is verified, active, unassigned, not rejected and no Administrator exists. The role assignment and audit event commit together. A missing/unverified account or existing Administrator is skipped without blocking normal startup. Database or audit failures still stop startup.
 4. Remove BOOTSTRAP_ADMIN_EMAIL after successful promotion and save the environment change. Use application governance for all later accounts and branch assignments. Do not use shared test passwords.
 
@@ -41,11 +41,11 @@ The explicit operator command `php artisan workspace:bootstrap-admin owner@examp
 
 ## Verification
 
-The owner runs isolated PostgreSQL tests, production build/type checks and browser verification. Check Basic access, HTTPS redirects, secure cookies, signed verification links, password reset on an allowed mail port, first-admin promotion/refusal, role/branch scope, Manila receiving dates, checkout/refunds and known/unknown-cost reporting. Expect disposable uploaded files to disappear after redeploy. No build, runtime test or migration is implied by source-only validation. This setup is for temporary staging only.
+The owner runs isolated PostgreSQL tests, production build/type checks and browser verification. Check the normal login page, protected-route redirects, HTTPS redirects, secure cookies, signed verification links, password reset on an allowed mail port, first-admin promotion/refusal, role/branch scope, Manila receiving dates, checkout/refunds and known/unknown-cost reporting. Expect disposable uploaded files to disappear after redeploy. No build, runtime test or migration is implied by source-only validation. This setup is for temporary staging only.
 
 ## Continuous integration and deployment
 
-GitHub Actions `.github/workflows/tests.yml` runs on pushes to main and feature/project-foundation and on pull requests. It builds the frontend, checks formatting/lint/types and runs regression tests with isolated PostgreSQL 17. Render waits for the main commit checks before deploying. A failed check blocks automatic deployment; fix it and push a new commit rather than bypassing the check. Manual deploy remains available for an intentional operational action. Blueprint infrastructure changes still require separate review and sync. Keep both compute plans free and staging access enabled.
+GitHub Actions `.github/workflows/tests.yml` runs on pushes to main and feature/project-foundation and on pull requests. It builds the frontend, checks formatting/lint/types and runs regression tests with isolated PostgreSQL 17. Render waits for the main commit checks before deploying. A failed check blocks automatic deployment; fix it and push a new commit rather than bypassing the check. Manual deploy remains available for an intentional operational action. Blueprint infrastructure changes still require separate review and sync. Keep both compute plans free and normal application authentication enabled.
 
 ### GitHub repository access
 

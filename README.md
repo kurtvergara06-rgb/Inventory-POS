@@ -116,7 +116,7 @@ Roles & Permissions now groups access by workspace with role icons, search, enab
 
 ## Render staging
 
-The Docker image and `render.yaml` Blueprint configure `main` for free private staging on Render with temporary PostgreSQL and ephemeral uploads. See [the setup and release guide](docs/deployment/render.md) for private mail configuration, first Administrator bootstrap, storage and owner verification. Both compute plans are free; no paid disk is configured. Free PostgreSQL expires after 30 days and uploaded files are lost on restart or redeploy. Real store operations remain pending verification.
+The Docker image and `render.yaml` Blueprint configure `main` for free staging on Render with temporary PostgreSQL and ephemeral uploads. See [the setup and release guide](docs/deployment/render.md) for private mail configuration, first Administrator bootstrap, storage and owner verification. Both compute plans are free; no paid disk is configured. Free PostgreSQL expires after 30 days and uploaded files are lost on restart or redeploy. Real store operations remain pending verification.
 
 GitHub Actions runs CI for main, feature/project-foundation and pull requests. Render staging deploys main automatically after CI checks pass; Blueprint infrastructure sync remains manual.
 
@@ -124,4 +124,6 @@ GitHub Actions runs CI for main, feature/project-foundation and pull requests. R
 
 Push or merge reviewed changes into `main`. GitHub Actions checks that commit, then Render automatically builds and deploys it after the checks pass. Watch GitHub's Actions tab for validation and Render's Deploys page for rollout status. A failed check stops automatic rollout; fix the error and push again. A manual deploy is unnecessary for normal code updates.
 
-Use `feature/project-foundation` for development. Pushing only to that branch runs CI but does not deploy the main-linked staging service. Keep database and infrastructure changes reviewed separately through the Blueprint, and keep staging password protection enabled.
+Use `feature/project-foundation` for development. Pushing only to that branch runs CI but does not deploy the main-linked staging service. Keep database and infrastructure changes reviewed separately through the Blueprint, and keep normal application authentication enabled.
+
+The extra browser Basic-auth prompt is disabled by owner request. The public staging URL opens the normal application login; account authentication, verification, roles and branch permissions stay enforced.

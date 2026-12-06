@@ -1,4 +1,4 @@
-# Free private staging only. No paid services or persistent disks.
+# Free staging with normal application login. No paid services or persistent disks.
 services:
     - type: web
       name: inventory-pos-staging
@@ -43,7 +43,7 @@ services:
           - key: BOOTSTRAP_ADMIN_EMAIL
             sync: false
           - key: STAGING_ACCESS_ENABLED
-            value: 'true'
+            value: 'false'
           - key: STAGING_ACCESS_USERNAME
             value: staging
           - key: STAGING_ACCESS_PASSWORD
