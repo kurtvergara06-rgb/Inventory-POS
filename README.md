@@ -4,15 +4,15 @@ Precision Commerce is a modular inventory management and point-of-sale system de
 
 ## Core Modules
 
-| Module | Capabilities |
-| --- | --- |
-| Administration | Account management, registration approval, role permissions, branch and register configuration, and audit logs |
-| Inventory | Product catalog, barcode management, retail and wholesale pricing, warehouses, stock movements, transfers, physical stock counts, and batch expiration monitoring |
-| Purchasing | Supplier management, purchase requests, purchase orders, approval workflows, and partial delivery receiving |
-| Point of Sale | Barcode-assisted checkout, retail and wholesale sales, held orders, payment recording, and register shifts |
-| Sales & Returns | Transaction history, customer management, manager-approved returns, refunds, and shift reconciliation |
-| Reports & Analytics | Sales performance, stock levels, inventory valuation, gross profit, cost of goods sold, and branch-level reporting |
-| Settings | Business configuration, payment availability, appearance, and operational preferences |
+| Module              | Capabilities                                                                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Administration      | Account management, registration approval, role permissions, branch and register configuration, and audit logs                                                    |
+| Inventory           | Product catalog, barcode management, retail and wholesale pricing, warehouses, stock movements, transfers, physical stock counts, and batch expiration monitoring |
+| Purchasing          | Supplier management, purchase requests, purchase orders, approval workflows, and partial delivery receiving                                                       |
+| Point of Sale       | Barcode-assisted checkout, retail and wholesale sales, held orders, payment recording, and register shifts                                                        |
+| Sales & Returns     | Transaction history, customer management, manager-approved returns, refunds, and shift reconciliation                                                             |
+| Reports & Analytics | Sales performance, stock levels, inventory valuation, gross profit, cost of goods sold, and branch-level reporting                                                |
+| Settings            | Business configuration, payment availability, appearance, and operational preferences                                                                             |
 
 ## User Roles
 
@@ -29,18 +29,18 @@ Operational transactions use a shared inventory ledger, database transactions, r
 
 ## Technology Stack
 
-| Layer | Technologies |
-| --- | --- |
-| Backend | PHP, Laravel 13, Laravel Fortify |
-| Frontend | React 19, TypeScript, Inertia 3 |
-| Database | PostgreSQL 17 |
-| UI & Styling | Tailwind CSS 4, shadcn/ui, Radix UI, Lucide React |
-| Data Visualization | Recharts, TanStack Table |
-| Motion & Feedback | Anime.js 4, Sonner |
-| Build & Routing | Vite Plus, Laravel Wayfinder |
-| Quality Assurance | Pest, Larastan, Laravel Pint |
-| Development Environment | Laravel Herd, Composer, npm |
-| Deployment & CI/CD | Docker, Render, GitHub Actions |
+| Layer                   | Technologies                                      |
+| ----------------------- | ------------------------------------------------- |
+| Backend                 | PHP, Laravel 13, Laravel Fortify                  |
+| Frontend                | React 19, TypeScript, Inertia 3                   |
+| Database                | PostgreSQL 17                                     |
+| UI & Styling            | Tailwind CSS 4, shadcn/ui, Radix UI, Lucide React |
+| Data Visualization      | Recharts, TanStack Table                          |
+| Motion & Feedback       | Anime.js 4, Sonner                                |
+| Build & Routing         | Vite Plus, Laravel Wayfinder                      |
+| Quality Assurance       | Pest, Larastan, Laravel Pint                      |
+| Development Environment | Laravel Herd, Composer, npm                       |
+| Deployment & CI/CD      | Docker, Render, GitHub Actions                    |
 
 ## Security & Data Integrity
 
